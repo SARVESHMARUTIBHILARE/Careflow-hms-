@@ -27,13 +27,16 @@ if (fs.existsSync(DB_FILE) && !fs.existsSync(BACKUP_FILE)) {
 function readDB() {
   try {
     if (!fs.existsSync(DB_FILE)) {
-      return { users: [], patients: [], doctors: [], appointments: [], departments: [], resources: [], audit_logs: [] };
+      return { users: [], patients: [], doctors: [], appointments: [], departments: [], resources: [], audit_logs: [], department_registrations: [], daily_activities: [] };
     }
     const data = fs.readFileSync(DB_FILE, 'utf8');
-    return JSON.parse(data);
+    const parsed = JSON.parse(data);
+    if (!Array.isArray(parsed.department_registrations)) parsed.department_registrations = [];
+    if (!Array.isArray(parsed.daily_activities)) parsed.daily_activities = [];
+    return parsed;
   } catch (error) {
     console.error('Error reading DB file:', error);
-    return { users: [], patients: [], doctors: [], appointments: [], departments: [], resources: [], audit_logs: [] };
+    return { users: [], patients: [], doctors: [], appointments: [], departments: [], resources: [], audit_logs: [], department_registrations: [], daily_activities: [] };
   }
 }
 
@@ -1101,6 +1104,139 @@ Include clinical metrics, analytical insights, and operational jargon. Keep advi
     } catch (err: any) {
       return res.status(500).json({ success: false, error: err.message });
     }
+  });
+
+  // --- Department Registrations Endpoints ---
+  app.get('/api/department-registrations', (req, res) => {
+    const db = readDB();
+    const userId = typeof req.query.userId === 'string' ? req.query.userId : '';
+    const list = Array.isArray(db.department_registrations) ? db.department_registrations : [];
+    res.json(userId ? list.filter((r: any) => r.userId === userId) : list);
+  });
+
+  app.post('/api/department-registrations', (req, res) => {
+    const {
+      userId,
+      fullName,
+      email,
+      phone,
+      role,
+      departmentId,
+      departmentName,
+      purpose,
+      preferredDate,
+      preferredTime,
+      notes
+    } = req.body || {};
+
+    if (!fullName || !String(fullName).trim() || !email || !String(email).trim() || (!departmentId && !departmentName)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Full name, email address, and department are required.'
+      });
+    }
+
+    const db = readDB();
+    const dept = db.departments.find((d: any) => d.id === departmentId || d.name === departmentName);
+    const resolvedDeptId = dept ? dept.id : String(departmentId || 'dept-custom');
+    const resolvedDeptName = dept ? dept.name : String(departmentName).trim();
+    const now = new Date().toISOString();
+
+    const registration = {
+      id: `dreg-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+      userId: String(userId || 'guest'),
+      fullName: String(fullName).trim(),
+      email: String(email).trim().toLowerCase(),
+      phone: String(phone || '').trim() || 'Not provided',
+      role: String(role || 'patient'),
+      departmentId: resolvedDeptId,
+      departmentName: resolvedDeptName,
+      purpose: String(purpose || 'Consultation').trim(),
+      preferredDate: String(preferredDate || now.split('T')[0]),
+      preferredTime: String(preferredTime || '09:00 AM'),
+      notes: String(notes || '').trim(),
+      status: 'Registered',
+      createdAt: now
+    };
+
+    const activity = {
+      id: `act-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+      userId: registration.userId,
+      userName: registration.fullName,
+      category: 'Department',
+      title: `Registered for ${registration.departmentName}`,
+      details: `${registration.purpose} scheduled for ${registration.preferredDate} at ${registration.preferredTime}${registration.notes ? ` — ${registration.notes}` : ''}`,
+      timestamp: now
+    };
+
+    db.department_registrations.unshift(registration);
+    db.daily_activities.unshift(activity);
+    if (db.daily_activities.length > 200) db.daily_activities.length = 200;
+
+    addAuditLog(
+      db,
+      registration.fullName,
+      'DEPARTMENT_REGISTRATION',
+      `Registered in department [${registration.departmentName}] for ${registration.purpose}.`,
+      'Success',
+      req.ip
+    );
+    writeDB(db);
+
+    res.json({ success: true, registration, activity });
+  });
+
+  app.delete('/api/department-registrations/:id', (req, res) => {
+    const db = readDB();
+    const idx = db.department_registrations.findIndex((r: any) => r.id === req.params.id);
+    if (idx === -1) {
+      return res.status(404).json({ success: false, message: 'Registration not found.' });
+    }
+    const [removed] = db.department_registrations.splice(idx, 1);
+    addAuditLog(
+      db,
+      removed.fullName || 'User',
+      'DEPARTMENT_REGISTRATION_REMOVED',
+      `Removed department registration for [${removed.departmentName}].`,
+      'Success',
+      req.ip
+    );
+    writeDB(db);
+    res.json({ success: true, id: req.params.id });
+  });
+
+  // --- Daily Activities Endpoints ---
+  app.get('/api/daily-activities', (req, res) => {
+    const db = readDB();
+    const userId = typeof req.query.userId === 'string' ? req.query.userId : '';
+    const list = Array.isArray(db.daily_activities) ? db.daily_activities : [];
+    res.json(userId ? list.filter((a: any) => a.userId === userId) : list);
+  });
+
+  app.post('/api/daily-activities', (req, res) => {
+    const { userId, userName, category, title, details } = req.body || {};
+    if (!title || !String(title).trim()) {
+      return res.status(400).json({ success: false, message: 'Activity title is required.' });
+    }
+    const db = readDB();
+    const allowedCategories = ['Department', 'Appointment', 'Clinical', 'Account', 'Note'];
+    const resolvedCategory = allowedCategories.includes(category) ? category : 'Note';
+    const activity = {
+      id: `act-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+      userId: String(userId || 'guest'),
+      userName: String(userName || 'User').trim(),
+      category: resolvedCategory,
+      title: String(title).trim(),
+      details: String(details || '').trim(),
+      timestamp: new Date().toISOString()
+    };
+
+    db.daily_activities.unshift(activity);
+    if (db.daily_activities.length > 200) db.daily_activities.length = 200;
+    addAuditLog(db, activity.userName, 'DAILY_ACTIVITY_LOG', `Logged daily activity: ${activity.title}`, 'Success', req.ip);
+    writeDB(db);
+
+    res.json({ success: true, activity });
   });
 
   // --- Vite dev server integration or static file rendering ---

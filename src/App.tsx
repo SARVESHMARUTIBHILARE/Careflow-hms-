@@ -3,10 +3,11 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Activity,
   User,
+  UserCircle,
   Users,
   Sliders,
   Database,
@@ -24,7 +25,9 @@ import {
   Resource,
   AuditLog,
   Message,
-  AIOptimizationPlan
+  AIOptimizationPlan,
+  DepartmentRegistration,
+  DailyActivity
 } from './types';
 
 import WelcomeOverview from './components/WelcomeOverview';
@@ -33,6 +36,7 @@ import MedicalStaffPortal from './components/MedicalStaffPortal';
 import ResourcePlanner from './components/ResourcePlanner';
 import DatabaseAuditing from './components/DatabaseAuditing';
 import LoginScreen from './components/LoginScreen';
+import UserProfileSection from './components/UserProfileSection';
 
 function safeStorageGet(key: string): string | null {
   try {
@@ -62,9 +66,33 @@ function safeStorageRemove(key: string): void {
   }
 }
 
+const DEPT_REGS_STORAGE_KEY = 'careflow_department_registrations';
+const DAILY_ACTIVITIES_STORAGE_KEY = 'careflow_daily_activities';
+
+function readLocalList<T>(key: string): T[] {
+  const raw = safeStorageGet(key);
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function getUserInitials(name: string): string {
+  return name
+    .replace(/^Dr\.\s+/i, '')
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() || '')
+    .join('') || 'U';
+}
+
 export default function App() {
   // Navigation & Role Simulation States
-  const [activeTab, setActiveTab] = useState<'overview' | 'patient' | 'staff' | 'planner' | 'database'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'patient' | 'staff' | 'planner' | 'database' | 'profile'>('overview');
   const [activePatientSubTab, setActivePatientSubTab] = useState<'dashboard' | 'book' | 'records' | 'chat'>('dashboard');
   const [activeStaffSubTab, setActiveStaffSubTab] = useState<'dashboard' | 'patients' | 'roster' | 'diagnostics' | 'registry'>('dashboard');
   
@@ -109,6 +137,12 @@ export default function App() {
   const [departments, setDepartments] = useState<Department[]>([]);
   const [resources, setResources] = useState<Resource[]>([]);
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>([]);
+  const [departmentRegistrations, setDepartmentRegistrations] = useState<DepartmentRegistration[]>(() =>
+    readLocalList<DepartmentRegistration>(DEPT_REGS_STORAGE_KEY)
+  );
+  const [dailyActivities, setDailyActivities] = useState<DailyActivity[]>(() =>
+    readLocalList<DailyActivity>(DAILY_ACTIVITIES_STORAGE_KEY)
+  );
 
   // UI Interactive States
   const [isLoading, setIsLoading] = useState<boolean>(false);
@@ -168,19 +202,38 @@ export default function App() {
     if (!response.ok) {
       throw new Error(`HTTP ${response.status} for ${url}`);
     }
+    const contentType = response.headers.get('content-type') || '';
+    if (!contentType.includes('application/json')) {
+      throw new Error(`Non-JSON response for ${url}`);
+    }
     return response.json();
+  };
+
+  const tryFetchJsonArray = async <T,>(url: string, fallbackKey: string): Promise<T[]> => {
+    try {
+      const data = await fetchJson(url);
+      if (Array.isArray(data)) {
+        safeStorageSet(fallbackKey, JSON.stringify(data));
+        return data as T[];
+      }
+    } catch {
+      // Backend route unavailable or static hosting — fall back to browser storage
+    }
+    return readLocalList<T>(fallbackKey);
   };
 
   const fetchAllData = async () => {
     try {
       setIsLoading(true);
-      const [resPatients, resDoctors, resAppointments, resDepts, resResources, resLogs] = await Promise.all([
+      const [resPatients, resDoctors, resAppointments, resDepts, resResources, resLogs, resDeptRegs, resActivities] = await Promise.all([
         fetchJson('/api/patients'),
         fetchJson('/api/doctors'),
         fetchJson('/api/appointments'),
         fetchJson('/api/planning/departments'),
         fetchJson('/api/planning/resources'),
-        fetchJson('/api/security/logs')
+        fetchJson('/api/security/logs'),
+        tryFetchJsonArray<DepartmentRegistration>('/api/department-registrations', DEPT_REGS_STORAGE_KEY),
+        tryFetchJsonArray<DailyActivity>('/api/daily-activities', DAILY_ACTIVITIES_STORAGE_KEY)
       ]);
 
       setPatients(resPatients);
@@ -189,6 +242,8 @@ export default function App() {
       setDepartments(resDepts);
       setResources(resResources);
       setAuditLogs(resLogs);
+      setDepartmentRegistrations(resDeptRegs);
+      setDailyActivities(resActivities);
 
       if (resDoctors.length > 0 && !selectedDoctorId) {
         setSelectedDoctorId(resDoctors[0].id);
@@ -198,24 +253,18 @@ export default function App() {
       try {
         const staticDbModule = await import('../data/db.json');
         const staticDb: any = staticDbModule.default || staticDbModule;
-        const localPatientsRaw = safeStorageGet('careflow_local_patients');
-        const localDoctorsRaw = safeStorageGet('careflow_local_doctors');
-        let localPatients: Patient[] = [];
-        let localDoctors: Doctor[] = [];
-        try {
-          if (localPatientsRaw) localPatients = JSON.parse(localPatientsRaw);
-          if (localDoctorsRaw) localDoctors = JSON.parse(localDoctorsRaw);
-        } catch {
-          // Ignore malformed local records
-        }
-        const fallbackPatients = [...(Array.isArray(localPatients) ? localPatients : []), ...(Array.isArray(staticDb.patients) ? staticDb.patients : [])];
-        const fallbackDoctors = [...(Array.isArray(localDoctors) ? localDoctors : []), ...(Array.isArray(staticDb.doctors) ? staticDb.doctors : [])];
+        const localPatients = readLocalList<Patient>('careflow_local_patients');
+        const localDoctors = readLocalList<Doctor>('careflow_local_doctors');
+        const fallbackPatients = [...localPatients, ...(Array.isArray(staticDb.patients) ? staticDb.patients : [])];
+        const fallbackDoctors = [...localDoctors, ...(Array.isArray(staticDb.doctors) ? staticDb.doctors : [])];
         setPatients(fallbackPatients);
         setDoctors(fallbackDoctors);
         setAppointments(Array.isArray(staticDb.appointments) ? staticDb.appointments : []);
         setDepartments(Array.isArray(staticDb.departments) ? staticDb.departments : []);
         setResources(Array.isArray(staticDb.resources) ? staticDb.resources : []);
         setAuditLogs(Array.isArray(staticDb.audit_logs) ? staticDb.audit_logs : []);
+        setDepartmentRegistrations(readLocalList<DepartmentRegistration>(DEPT_REGS_STORAGE_KEY));
+        setDailyActivities(readLocalList<DailyActivity>(DAILY_ACTIVITIES_STORAGE_KEY));
         if (fallbackDoctors.length > 0 && !selectedDoctorId) {
           setSelectedDoctorId(fallbackDoctors[0].id);
         }
@@ -241,6 +290,198 @@ export default function App() {
   const triggerErrorAlert = (msg: string) => {
     setErrorMessage(msg);
     setTimeout(() => setErrorMessage(''), 5000);
+  };
+
+  // --- Department Registration & Daily Activity Handlers (Backend + Browser Storage Fallback) ---
+  const handleAddDepartmentRegistration = async (payload: {
+    fullName: string;
+    email: string;
+    phone: string;
+    departmentId: string;
+    departmentName: string;
+    purpose: string;
+    preferredDate: string;
+    preferredTime: string;
+    notes: string;
+  }): Promise<boolean> => {
+    const trimmedName = payload.fullName.trim();
+    const trimmedEmail = payload.email.trim().toLowerCase();
+    if (!trimmedName || !trimmedEmail || (!payload.departmentId && !payload.departmentName)) {
+      triggerErrorAlert('Full name, email address, and department are required.');
+      return false;
+    }
+
+    const requestBody = {
+      userId: currentUser.id,
+      role: currentUser.role,
+      ...payload,
+      fullName: trimmedName,
+      email: trimmedEmail
+    };
+
+    try {
+      const response = await fetch('/api/department-registrations', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(requestBody)
+      });
+      const contentType = response.headers.get('content-type') || '';
+      if (contentType.includes('application/json')) {
+        const data = await response.json();
+        if (!response.ok || !data?.success) {
+          triggerErrorAlert(data?.message || 'Could not save department registration.');
+          return false;
+        }
+        const savedReg: DepartmentRegistration = data.registration;
+        const savedAct: DailyActivity | undefined = data.activity;
+        setDepartmentRegistrations((prev) => {
+          const next = [savedReg, ...prev.filter((r) => r.id !== savedReg.id)];
+          safeStorageSet(DEPT_REGS_STORAGE_KEY, JSON.stringify(next));
+          return next;
+        });
+        if (savedAct) {
+          setDailyActivities((prev) => {
+            const next = [savedAct, ...prev.filter((a) => a.id !== savedAct.id)].slice(0, 200);
+            safeStorageSet(DAILY_ACTIVITIES_STORAGE_KEY, JSON.stringify(next));
+            return next;
+          });
+        }
+        triggerSuccessAlert(`Registered in ${savedReg.departmentName} and saved to your profile.`);
+        return true;
+      }
+    } catch {
+      // Static hosting or unreachable backend — persist locally below
+    }
+
+    const now = new Date().toISOString();
+    const localReg: DepartmentRegistration = {
+      id: `dreg-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+      userId: currentUser.id,
+      fullName: trimmedName,
+      email: trimmedEmail,
+      phone: payload.phone.trim() || 'Not provided',
+      role: currentUser.role,
+      departmentId: payload.departmentId || 'dept-custom',
+      departmentName: payload.departmentName.trim(),
+      purpose: payload.purpose.trim() || 'Consultation',
+      preferredDate: payload.preferredDate || now.split('T')[0],
+      preferredTime: payload.preferredTime || '09:00 AM',
+      notes: payload.notes.trim(),
+      status: 'Registered',
+      createdAt: now
+    };
+    const localAct: DailyActivity = {
+      id: `act-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+      userId: currentUser.id,
+      userName: trimmedName,
+      category: 'Department',
+      title: `Registered for ${localReg.departmentName}`,
+      details: `${localReg.purpose} scheduled for ${localReg.preferredDate} at ${localReg.preferredTime}${localReg.notes ? ` — ${localReg.notes}` : ''}`,
+      timestamp: now
+    };
+
+    setDepartmentRegistrations((prev) => {
+      const next = [localReg, ...prev];
+      safeStorageSet(DEPT_REGS_STORAGE_KEY, JSON.stringify(next));
+      return next;
+    });
+    setDailyActivities((prev) => {
+      const next = [localAct, ...prev].slice(0, 200);
+      safeStorageSet(DAILY_ACTIVITIES_STORAGE_KEY, JSON.stringify(next));
+      return next;
+    });
+    triggerSuccessAlert(`Registered in ${localReg.departmentName} and saved locally on this device.`);
+    return true;
+  };
+
+  const handleDeleteDepartmentRegistration = async (id: string): Promise<void> => {
+    try {
+      const response = await fetch(`/api/department-registrations/${encodeURIComponent(id)}`, {
+        method: 'DELETE'
+      });
+      const contentType = response.headers.get('content-type') || '';
+      if (response.ok && contentType.includes('application/json')) {
+        setDepartmentRegistrations((prev) => {
+          const next = prev.filter((item) => item.id !== id);
+          safeStorageSet(DEPT_REGS_STORAGE_KEY, JSON.stringify(next));
+          return next;
+        });
+        triggerSuccessAlert('Department registration removed.');
+        return;
+      }
+    } catch {
+      // Static hosting or unreachable backend — remove locally below
+    }
+
+    setDepartmentRegistrations((prev) => {
+      const next = prev.filter((item) => item.id !== id);
+      safeStorageSet(DEPT_REGS_STORAGE_KEY, JSON.stringify(next));
+      return next;
+    });
+    triggerSuccessAlert('Department registration removed.');
+  };
+
+  const handleAddDailyActivity = async (payload: {
+    category: DailyActivity['category'];
+    title: string;
+    details: string;
+  }): Promise<boolean> => {
+    const trimmedTitle = payload.title.trim();
+    if (!trimmedTitle) {
+      triggerErrorAlert('Activity title is required.');
+      return false;
+    }
+
+    const requestBody = {
+      userId: currentUser.id,
+      userName: currentUser.name,
+      category: payload.category,
+      title: trimmedTitle,
+      details: payload.details.trim()
+    };
+
+    try {
+      const response = await fetch('/api/daily-activities', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(requestBody)
+      });
+      const contentType = response.headers.get('content-type') || '';
+      if (contentType.includes('application/json')) {
+        const data = await response.json();
+        if (!response.ok || !data?.success) {
+          triggerErrorAlert(data?.message || 'Could not log daily activity.');
+          return false;
+        }
+        const savedAct: DailyActivity = data.activity;
+        setDailyActivities((prev) => {
+          const next = [savedAct, ...prev.filter((a) => a.id !== savedAct.id)].slice(0, 200);
+          safeStorageSet(DAILY_ACTIVITIES_STORAGE_KEY, JSON.stringify(next));
+          return next;
+        });
+        triggerSuccessAlert('Daily activity saved to your timeline.');
+        return true;
+      }
+    } catch {
+      // Static hosting or unreachable backend — persist locally below
+    }
+
+    const localAct: DailyActivity = {
+      id: `act-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+      userId: currentUser.id,
+      userName: currentUser.name,
+      category: payload.category,
+      title: trimmedTitle,
+      details: payload.details.trim(),
+      timestamp: new Date().toISOString()
+    };
+    setDailyActivities((prev) => {
+      const next = [localAct, ...prev].slice(0, 200);
+      safeStorageSet(DAILY_ACTIVITIES_STORAGE_KEY, JSON.stringify(next));
+      return next;
+    });
+    triggerSuccessAlert('Daily activity saved locally on this device.');
+    return true;
   };
 
   // --- Handler Actions ---
@@ -813,117 +1054,111 @@ export default function App() {
     <div className="relative">
       <div id="careflow-app" className="min-h-screen bg-slate-50 text-slate-800 flex flex-col font-sans antialiased">
       {/* --- Brand Top Header --- */}
-      <header id="main-header" className="bg-white border-b border-slate-200 sticky top-0 z-50 px-4 py-3 sm:px-6 shadow-sm">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5">
-            <div className="relative flex items-center justify-center w-11 h-11 select-none">
-              {/* Outer glowing gradient background */}
-              <div className="absolute inset-0 bg-gradient-to-tr from-indigo-600 via-violet-500 to-pink-500 rounded-2xl opacity-95 shadow-md shadow-indigo-100 animate-pulse"></div>
-              {/* Overlay with high-contrast graphic cross/pulse path */}
-              <div className="absolute inset-0.5 bg-white rounded-[14px] flex items-center justify-center">
-                <svg className="w-5.5 h-5.5 text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+      <header id="main-header" className="bg-white/95 backdrop-blur-sm border-b border-slate-200 sticky top-0 z-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-16 py-2.5 flex flex-wrap lg:flex-nowrap items-center justify-between gap-3">
+          {/* Brand */}
+          <button
+            type="button"
+            onClick={() => setActiveTab('overview')}
+            className="flex items-center gap-3 text-left shrink-0 cursor-pointer group"
+          >
+            <div className="h-10 w-10 rounded-xl bg-gradient-to-tr from-indigo-600 via-violet-500 to-pink-500 p-[2px] shadow-sm shrink-0">
+              <div className="h-full w-full bg-white rounded-[10px] flex items-center justify-center">
+                <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" className="stroke-pink-500" strokeWidth="2" />
                   <path d="M12 6v12M6 12h12" className="stroke-indigo-600" strokeWidth="3" />
                 </svg>
               </div>
             </div>
-            <div>
-              <span className="text-xl font-black tracking-tight bg-gradient-to-r from-slate-900 via-indigo-950 to-indigo-900 bg-clip-text text-transparent flex items-center gap-1">
-                CareFlow <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-violet-500 to-pink-500 font-extrabold">HMS</span>
+            <div className="leading-tight">
+              <span className="text-lg font-extrabold tracking-tight text-slate-900 flex items-center gap-1 group-hover:text-indigo-700 transition-colors">
+                CareFlow <span className="text-indigo-600">HMS</span>
               </span>
-              <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block font-sans">Hospital Planning & AI Portals</span>
+              <span className="text-[11px] text-slate-500 font-medium block">
+                Hospital Management System
+              </span>
+            </div>
+          </button>
+
+          {/* Compact Role Switcher */}
+          <div className="order-3 lg:order-2 w-full lg:w-auto flex justify-center">
+            <div className="inline-flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200/80 h-10">
+              <button
+                id="switch-btn-admin"
+                type="button"
+                onClick={() => switchSimulatedUser('admin')}
+                className={`h-8 px-3 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                  currentUser.role === 'admin'
+                    ? 'bg-white text-indigo-700 shadow-sm border border-slate-200/70'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Admin
+              </button>
+              <button
+                id="switch-btn-doctor"
+                type="button"
+                onClick={() => switchSimulatedUser('doctor')}
+                className={`h-8 px-3 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                  currentUser.role === 'doctor'
+                    ? 'bg-white text-indigo-700 shadow-sm border border-slate-200/70'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Doctor
+              </button>
+              <button
+                id="switch-btn-patient"
+                type="button"
+                onClick={() => switchSimulatedUser('patient')}
+                className={`h-8 px-3 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                  currentUser.role === 'patient'
+                    ? 'bg-white text-indigo-700 shadow-sm border border-slate-200/70'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Patient
+              </button>
             </div>
           </div>
 
-          {/* Quick Simulated Role Selection Bar for Grading Accessibility */}
-          <div className="flex items-center flex-wrap gap-1.5 bg-slate-100 p-1 rounded-lg border border-slate-200">
-            <span className="text-[11px] text-slate-500 font-medium px-2">Role Switcher:</span>
+          {/* User Profile & Sign Out */}
+          <div className="order-2 lg:order-3 flex items-center gap-2.5 shrink-0">
             <button
-              id="switch-btn-admin"
-              onClick={() => switchSimulatedUser('admin')}
-              className={`text-xs px-2.5 py-1 rounded-md font-semibold transition cursor-pointer ${
-                currentUser.role === 'admin' && activeTab === 'planner'
-                  ? 'bg-indigo-600 text-white shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+              id="header-profile-btn"
+              type="button"
+              onClick={() => setActiveTab('profile')}
+              className={`h-10 pl-1.5 pr-3 rounded-xl border flex items-center gap-2.5 transition-all cursor-pointer ${
+                activeTab === 'profile'
+                  ? 'bg-indigo-50 border-indigo-200 ring-2 ring-indigo-100'
+                  : 'bg-slate-50 border-slate-200 hover:bg-white hover:border-slate-300'
               }`}
+              title="Open your profile, daily activities & department registration"
             >
-              CMO (Admin)
+              <div className="h-7 w-7 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center shrink-0">
+                {getUserInitials(currentUser.name)}
+              </div>
+              <div className="hidden sm:block text-left leading-tight max-w-[160px]">
+                <span className="text-xs font-bold text-slate-900 block truncate">{currentUser.name}</span>
+                <span className="text-[10px] font-medium text-slate-500 capitalize block truncate">
+                  {currentUser.role} · My Profile
+                </span>
+              </div>
             </button>
-            <button
-              id="switch-btn-doctor"
-              onClick={() => switchSimulatedUser('doctor')}
-              className={`text-xs px-2.5 py-1 rounded-md font-semibold transition cursor-pointer ${
-                currentUser.role === 'doctor' && activeTab === 'staff'
-                  ? 'bg-indigo-600 text-white shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-              }`}
-            >
-              Doctor (Staff)
-            </button>
-            <button
-              id="switch-btn-patient"
-              onClick={() => switchSimulatedUser('patient')}
-              className={`text-xs px-2.5 py-1 rounded-md font-semibold transition cursor-pointer ${
-                currentUser.role === 'patient' && activeTab === 'patient'
-                  ? 'bg-indigo-600 text-white shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-              }`}
-            >
-              Patient
-            </button>
-          </div>
 
-          {/* User Session Badging */}
-          <div className="flex items-center gap-3">
-            {/* Dynamic website brand logo/avatar resolution */}
-            {(() => {
-              let email = '';
-              if (currentUser.id === 'u-admin') {
-                email = 'admin@careflow.com';
-              } else if (currentUser.doctorId) {
-                const doc = doctors.find(d => d.id === currentUser.doctorId);
-                email = doc?.email || '';
-              } else if (currentUser.patientId) {
-                const pat = patients.find(p => p.id === currentUser.patientId);
-                email = pat?.email || '';
-              }
-              const domain = email ? email.split('@')[1] : 'careflow.com';
-              return (
-                <div 
-                  className="relative h-9.5 w-9.5 rounded-xl bg-slate-50 border border-slate-200 shadow-sm flex items-center justify-center shrink-0 group overflow-hidden"
-                  title={`Linked Brand Domain: ${domain}`}
-                >
-                  <img 
-                    src={`https://www.google.com/s2/favicons?sz=64&domain=${domain}`} 
-                    alt={domain}
-                    className="h-6 w-6 object-contain group-hover:scale-110 transition duration-150"
-                    referrerPolicy="no-referrer"
-                  />
-                  <div className="absolute inset-0 bg-indigo-500/5 opacity-0 group-hover:opacity-100 transition duration-150"></div>
-                </div>
-              );
-            })()}
-
-            <div className="hidden md:block text-right">
-              <span className="text-sm font-bold text-slate-800 block">{currentUser.name}</span>
-              <span className="text-[11px] text-slate-500 font-medium block">{currentUser.title}</span>
-            </div>
-            <div className="bg-slate-100 border border-slate-200 p-2 rounded-lg flex items-center gap-2 select-none">
-              <span className="h-2 w-2 rounded-full bg-green-500 animate-pulse"></span>
-              <span className="text-xs font-semibold text-slate-600">DB Secure</span>
-            </div>
             <button
               id="logout-btn"
+              type="button"
               onClick={() => {
                 safeStorageRemove('careflow_logged_in');
                 safeStorageRemove('careflow_user');
                 setIsAuthenticated(false);
                 triggerSuccessAlert('Signed out successfully.');
               }}
-              className="bg-rose-50 hover:bg-rose-100 text-rose-600 hover:text-rose-750 border border-rose-200/40 px-2.5 py-2 rounded-xl flex items-center gap-1.5 text-xs font-bold transition shadow-sm cursor-pointer"
-              title="Sign Out of Session"
+              className="h-10 px-3 rounded-xl bg-white hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-slate-200 hover:border-rose-200 flex items-center gap-1.5 text-xs font-semibold transition-colors cursor-pointer shrink-0"
+              title="Sign Out"
             >
-              <LogOut className="h-4.5 w-4.5" />
+              <LogOut className="h-4 w-4" />
               <span className="hidden sm:inline">Sign Out</span>
             </button>
           </div>
@@ -1031,6 +1266,24 @@ export default function App() {
               <Database className="h-4 w-4" strokeWidth={2.5} />
             </div>
             Database & Auditing
+          </button>
+          <button
+            id="tab-btn-profile"
+            onClick={() => setActiveTab('profile')}
+            className={`flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition-all cursor-pointer ${
+              activeTab === 'profile'
+                ? 'bg-sky-50/80 text-sky-900 border border-sky-100 shadow-sm shadow-sky-50/50'
+                : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50 border border-transparent'
+            }`}
+          >
+            <div className={`p-1.5 rounded-lg transition-all ${
+              activeTab === 'profile'
+                ? 'bg-gradient-to-tr from-sky-500 to-indigo-500 text-white shadow-sm'
+                : 'bg-sky-50 text-sky-600 border border-sky-100/50'
+            }`}>
+              <UserCircle className="h-4 w-4" strokeWidth={2.5} />
+            </div>
+            My Profile
           </button>
         </div>
       </nav>
@@ -1167,6 +1420,22 @@ export default function App() {
             auditLogs={auditLogs}
             appointments={appointments}
             onRunPreset={(q) => handleExecuteQuery(undefined, q)}
+          />
+        )}
+
+        {activeTab === 'profile' && (
+          <UserProfileSection
+            currentUser={currentUser}
+            patients={patients}
+            doctors={doctors}
+            departments={departments}
+            appointments={appointments}
+            auditLogs={auditLogs}
+            registrations={departmentRegistrations}
+            dailyActivities={dailyActivities}
+            onAddDepartmentRegistration={handleAddDepartmentRegistration}
+            onDeleteDepartmentRegistration={handleDeleteDepartmentRegistration}
+            onAddDailyActivity={handleAddDailyActivity}
           />
         )}
       </main>

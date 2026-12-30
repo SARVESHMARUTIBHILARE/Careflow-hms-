@@ -124,3 +124,30 @@ export interface AIOptimizationPlan {
   }>;
   strategicAdvice: string[];
 }
+
+export interface DepartmentRegistration {
+  id: string;
+  userId: string;
+  fullName: string;
+  email: string;
+  phone: string;
+  role: string;
+  departmentId: string;
+  departmentName: string;
+  purpose: string;
+  preferredDate: string;
+  preferredTime: string;
+  notes: string;
+  status: 'Registered' | 'In Review' | 'Completed';
+  createdAt: string;
+}
+
+export interface DailyActivity {
+  id: string;
+  userId: string;
+  userName: string;
+  category: 'Department' | 'Appointment' | 'Clinical' | 'Account' | 'Note';
+  title: string;
+  details: string;
+  timestamp: string;
+}
