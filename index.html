@@ -12,6 +12,24 @@
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+    <script>
+      window.addEventListener('load', function () {
+        var root = document.getElementById('root');
+        var entry = document.querySelector('script[src="/src/main.tsx"]');
+        if (!entry || (root && root.childElementCount > 0)) return;
+        if (location.pathname.indexOf('/docs') !== -1) return;
+        var base = location.pathname.replace(/\/index\.html$/, '').replace(/\/$/, '');
+        var target = base + '/docs/';
+        fetch(target + 'index.html')
+          .then(function (r) { return r.ok ? r.text() : ''; })
+          .then(function (html) {
+            if (html && html.indexOf('./assets/') !== -1 && root && root.childElementCount === 0) {
+              location.replace(target);
+            }
+          })
+          .catch(function () {});
+      });
+    </script>
   </body>
 </html>
 

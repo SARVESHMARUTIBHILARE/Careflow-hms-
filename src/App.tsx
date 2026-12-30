@@ -114,7 +114,10 @@ export default function App() {
     const stored = safeStorageGet('careflow_user');
     if (stored) {
       try {
-        return JSON.parse(stored);
+        const parsed = JSON.parse(stored);
+        if (parsed && typeof parsed === 'object' && typeof parsed.id === 'string' && typeof parsed.name === 'string' && (parsed.role === 'admin' || parsed.role === 'doctor' || parsed.role === 'patient')) {
+          return parsed;
+        }
       } catch (e) {
         // Fallback
       }
