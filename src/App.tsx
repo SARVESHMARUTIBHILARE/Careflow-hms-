@@ -42,6 +42,34 @@ import ResourcePlanner from './components/ResourcePlanner';
 import DatabaseAuditing from './components/DatabaseAuditing';
 import LoginScreen from './components/LoginScreen';
 
+function safeStorageGet(key: string): string | null {
+  try {
+    return typeof window !== 'undefined' ? window.localStorage.getItem(key) : null;
+  } catch {
+    return null;
+  }
+}
+
+function safeStorageSet(key: string, value: string): void {
+  try {
+    if (typeof window !== 'undefined') {
+      window.localStorage.setItem(key, value);
+    }
+  } catch {
+    // Ignore storage quota or privacy restrictions
+  }
+}
+
+function safeStorageRemove(key: string): void {
+  try {
+    if (typeof window !== 'undefined') {
+      window.localStorage.removeItem(key);
+    }
+  } catch {
+    // Ignore storage privacy restrictions
+  }
+}
+
 export default function App() {
   // Navigation & Role Simulation States
   const [activeTab, setActiveTab] = useState<'overview' | 'patient' | 'staff' | 'planner' | 'database'>('overview');
@@ -50,12 +78,12 @@ export default function App() {
   
   // Authentication State
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
-    return localStorage.getItem('careflow_logged_in') === 'true';
+    return safeStorageGet('careflow_logged_in') === 'true';
   });
 
   // Desktop View & Mobile Sync States
   const [isForcedDesktopMode, setIsForcedDesktopMode] = useState<boolean>(() => {
-    return localStorage.getItem('careflow_forced_desktop') === 'true';
+    return safeStorageGet('careflow_forced_desktop') === 'true';
   });
   const [showPhoneSyncModal, setShowPhoneSyncModal] = useState<boolean>(false);
   const [activeInstructionTab, setActiveInstructionTab] = useState<'chrome' | 'safari'>('chrome');
@@ -72,7 +100,7 @@ export default function App() {
     patientId: string | null;
     doctorId: string | null;
   }>(() => {
-    const stored = localStorage.getItem('careflow_user');
+    const stored = safeStorageGet('careflow_user');
     if (stored) {
       try {
         return JSON.parse(stored);
@@ -289,8 +317,8 @@ export default function App() {
       setActivePatientSubTab('dashboard');
     }
     setIsAuthenticated(true);
-    localStorage.setItem('careflow_logged_in', 'true');
-    localStorage.setItem('careflow_user', JSON.stringify(newUser));
+    safeStorageSet('careflow_logged_in', 'true');
+    safeStorageSet('careflow_user', JSON.stringify(newUser));
     setEhrDecrypted(false);
     triggerSuccessAlert(`Switched simulated login to: ${role.toUpperCase()} (${role === 'patient' ? 'Patient' : role === 'doctor' ? 'Doctor' : 'CMO (Admin)'})`);
   };
@@ -921,7 +949,7 @@ export default function App() {
                     onChange={(e) => {
                       const enabled = e.target.checked;
                       setIsForcedDesktopMode(enabled);
-                      localStorage.setItem('careflow_forced_desktop', enabled ? 'true' : 'false');
+                      safeStorageSet('careflow_forced_desktop', enabled ? 'true' : 'false');
                       triggerSuccessAlert(enabled ? 'Forced desktop viewport dimensions!' : 'Returned to mobile responsive layout.');
                     }}
                     className="sr-only peer"
@@ -955,7 +983,7 @@ export default function App() {
               <button 
                 onClick={() => {
                   setIsForcedDesktopMode(false);
-                  localStorage.setItem('careflow_forced_desktop', 'false');
+                  safeStorageSet('careflow_forced_desktop', 'false');
                   triggerSuccessAlert('Returned to standard responsive viewport.');
                 }}
                 className="bg-white text-indigo-600 hover:bg-indigo-50 px-3 py-1 rounded-lg font-bold transition shadow-sm cursor-pointer"
@@ -978,8 +1006,8 @@ export default function App() {
           onLoginSuccess={(user) => {
             setCurrentUser(user);
             setIsAuthenticated(true);
-            localStorage.setItem('careflow_logged_in', 'true');
-            localStorage.setItem('careflow_user', JSON.stringify(user));
+            safeStorageSet('careflow_logged_in', 'true');
+            safeStorageSet('careflow_user', JSON.stringify(user));
             triggerSuccessAlert(`Welcome back, ${user.name}! Secure session established.`);
           }}
         />
@@ -1022,7 +1050,7 @@ export default function App() {
             <button 
               onClick={() => {
                 setIsForcedDesktopMode(false);
-                localStorage.setItem('careflow_forced_desktop', 'false');
+                safeStorageSet('careflow_forced_desktop', 'false');
                 triggerSuccessAlert('Returned to standard responsive viewport.');
               }}
               className="bg-white text-indigo-600 hover:bg-indigo-50 px-3 py-1 rounded-lg font-bold transition shadow-sm cursor-pointer"
@@ -1143,8 +1171,8 @@ export default function App() {
             <button
               id="logout-btn"
               onClick={() => {
-                localStorage.removeItem('careflow_logged_in');
-                localStorage.removeItem('careflow_user');
+                safeStorageRemove('careflow_logged_in');
+                safeStorageRemove('careflow_user');
                 setIsAuthenticated(false);
                 triggerSuccessAlert('Signed out successfully.');
               }}
