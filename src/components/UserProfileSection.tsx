@@ -3,11 +3,12 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
   Building2,
   Calendar,
+  Camera,
   CheckCircle2,
   Clock,
   FileText,
@@ -16,37 +17,66 @@ import {
   Plus,
   Search,
   Trash2,
-  User
+  Upload,
+  User,
+  UserPlus
 } from 'lucide-react';
 import {
+  AppUser,
   Appointment,
   AuditLog,
   DailyActivity,
   Department,
   DepartmentRegistration,
   Doctor,
-  Patient
+  Patient,
+  StaffMember
 } from '../types';
-
-interface ProfileUser {
-  id: string;
-  username: string;
-  role: 'admin' | 'doctor' | 'patient';
-  name: string;
-  title: string;
-  patientId: string | null;
-  doctorId: string | null;
-}
+import {
+  formatDayAndDate,
+  getDayOnWebsite,
+  getUserInitials,
+  readAndResizeProfileImage
+} from '../utils/profileImage';
 
 interface UserProfileSectionProps {
-  currentUser: ProfileUser;
+  currentUser: AppUser;
   patients: Patient[];
   doctors: Doctor[];
+  staffMembers: StaffMember[];
   departments: Department[];
   appointments: Appointment[];
   auditLogs: AuditLog[];
   registrations: DepartmentRegistration[];
   dailyActivities: DailyActivity[];
+  onUpdateUserProfile: (payload: {
+    name?: string;
+    email?: string;
+    phone?: string;
+    title?: string;
+    department?: string;
+    specialization?: string;
+    avatarUrl?: string | null;
+    removeAvatar?: boolean;
+    patientDetails?: { age: number; gender: string; bloodType: string; allergies: string[] };
+    doctorDetails?: { availability: string[] };
+    staffDetails?: { designation: string; shift: StaffMember['shift']; employeeId: string };
+  }) => Promise<boolean>;
+  onRegisterRoleRecord: (payload: {
+    role: 'patient' | 'doctor' | 'staff';
+    name: string;
+    email: string;
+    phone: string;
+    age?: number;
+    gender?: string;
+    bloodType?: string;
+    allergies?: string;
+    department?: string;
+    specialization?: string;
+    designation?: string;
+    shift?: StaffMember['shift'];
+    employeeId?: string;
+  }) => Promise<boolean>;
   onAddDepartmentRegistration: (payload: {
     fullName: string;
     email: string;
@@ -122,16 +152,22 @@ export default function UserProfileSection({
   currentUser,
   patients,
   doctors,
+  staffMembers,
   departments,
   appointments,
   auditLogs,
   registrations,
   dailyActivities,
+  onUpdateUserProfile,
+  onRegisterRoleRecord,
   onAddDepartmentRegistration,
   onDeleteDepartmentRegistration,
   onAddDailyActivity
 }: UserProfileSectionProps) {
-  const [activeSubTab, setActiveSubTab] = useState<'overview' | 'departments' | 'activities'>('departments');
+  const [activeSubTab, setActiveSubTab] = useState<'register' | 'departments' | 'activities' | 'overview'>('register');
+  const photoInputRef = useRef<HTMLInputElement | null>(null);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [photoError, setPhotoError] = useState('');
 
   // Resolve linked contact details
   const linkedDoctor = useMemo(
@@ -142,14 +178,58 @@ export default function UserProfileSection({
     () => (currentUser.patientId ? patients.find((p) => p.id === currentUser.patientId) : null),
     [currentUser.patientId, patients]
   );
+  const linkedStaff = useMemo(
+    () => (currentUser.staffId ? staffMembers.find((s) => s.id === currentUser.staffId) : null),
+    [currentUser.staffId, staffMembers]
+  );
 
   const userEmail =
+    currentUser.email ||
     linkedDoctor?.email ||
     linkedPatient?.email ||
-    (currentUser.id === 'u-admin' ? 'admin@careflow.com' : `${currentUser.username}@careflow.com`);
-  const userPhone = linkedPatient?.phone && linkedPatient.phone !== 'Not provided' ? linkedPatient.phone : '';
+    linkedStaff?.email ||
+    (currentUser.id === 'u-admin'
+      ? 'admin@careflow.com'
+      : currentUser.id === 'u-director'
+      ? 'director@careflow.com'
+      : `${currentUser.username}@careflow.com`);
+  const userPhone =
+    currentUser.phone ||
+    (linkedPatient?.phone && linkedPatient.phone !== 'Not provided' ? linkedPatient.phone : '') ||
+    (linkedStaff?.phone && linkedStaff.phone !== 'Not provided' ? linkedStaff.phone : '');
+
+  const dayOnWebsite = getDayOnWebsite(currentUser.joinedAt);
+  const todayLabel = formatDayAndDate();
+  const joinedLabel = formatDayAndDate(currentUser.joinedAt);
+  const activeDaysCount = Math.max(1, Array.isArray(currentUser.activeDays) ? currentUser.activeDays.length : 1);
 
   const todayIso = new Date().toISOString().split('T')[0];
+
+  // Role Registration / Profile Details Form State
+  const isAdmin = currentUser.role === 'admin';
+  const [regTargetRole, setRegTargetRole] = useState<'patient' | 'doctor' | 'staff'>(
+    currentUser.role === 'doctor' ? 'doctor' : currentUser.role === 'staff' ? 'staff' : 'patient'
+  );
+  const [regFullName, setRegFullName] = useState(currentUser.name);
+  const [regEmail, setRegEmail] = useState(userEmail);
+  const [regPhone, setRegPhone] = useState(userPhone);
+  const [regAge, setRegAge] = useState(String(linkedPatient?.age || 30));
+  const [regGender, setRegGender] = useState(linkedPatient?.gender || 'Other');
+  const [regBloodType, setRegBloodType] = useState(linkedPatient?.bloodType || 'O+');
+  const [regAllergies, setRegAllergies] = useState((linkedPatient?.allergies || []).join(', '));
+  const [regDepartment, setRegDepartment] = useState(
+    linkedDoctor?.department || linkedStaff?.department || currentUser.department || departments[0]?.name || 'General Medicine'
+  );
+  const [regSpecialization, setRegSpecialization] = useState(
+    linkedDoctor?.specialization || currentUser.specialization || 'General Practice'
+  );
+  const [regDesignation, setRegDesignation] = useState(
+    linkedStaff?.designation || currentUser.title || 'Clinical Support Staff'
+  );
+  const [regShift, setRegShift] = useState<StaffMember['shift']>(linkedStaff?.shift || 'Morning');
+  const [regEmployeeId, setRegEmployeeId] = useState(linkedStaff?.employeeId || '');
+  const [savingRoleProfile, setSavingRoleProfile] = useState(false);
+  const [roleFormError, setRoleFormError] = useState('');
 
   // Department registration form state
   const [fullName, setFullName] = useState(currentUser.name);
@@ -165,7 +245,13 @@ export default function UserProfileSection({
     setFullName(currentUser.name);
     setEmail(userEmail);
     setPhone(userPhone);
-  }, [currentUser.id, currentUser.name, userEmail, userPhone]);
+    setRegFullName(currentUser.name);
+    setRegEmail(userEmail);
+    setRegPhone(userPhone);
+    if (currentUser.role === 'doctor') setRegTargetRole('doctor');
+    else if (currentUser.role === 'staff') setRegTargetRole('staff');
+    else if (currentUser.role === 'patient') setRegTargetRole('patient');
+  }, [currentUser.id, currentUser.name, currentUser.role, userEmail, userPhone]);
 
   useEffect(() => {
     if (!departmentId && departments.length > 0) {
@@ -385,11 +471,108 @@ export default function UserProfileSection({
     }
   };
 
+  const handlePhotoSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setPhotoError('');
+    setUploadingPhoto(true);
+    try {
+      const dataUrl = await readAndResizeProfileImage(file, 256);
+      await onUpdateUserProfile({ avatarUrl: dataUrl });
+    } catch (err: any) {
+      setPhotoError(err?.message || 'Could not upload photo.');
+    } finally {
+      setUploadingPhoto(false);
+      if (photoInputRef.current) photoInputRef.current.value = '';
+    }
+  };
+
+  const handleRemovePhoto = async () => {
+    setPhotoError('');
+    setUploadingPhoto(true);
+    try {
+      await onUpdateUserProfile({ removeAvatar: true });
+    } finally {
+      setUploadingPhoto(false);
+    }
+  };
+
+  const handleRoleRegistrationSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setRoleFormError('');
+    if (!regFullName.trim() || !regEmail.trim()) {
+      setRoleFormError('Full name and email address are required.');
+      return;
+    }
+
+    setSavingRoleProfile(true);
+    try {
+      if (isAdmin) {
+        await onRegisterRoleRecord({
+          role: regTargetRole,
+          name: regFullName.trim(),
+          email: regEmail.trim(),
+          phone: regPhone.trim(),
+          age: Number(regAge) || 30,
+          gender: regGender,
+          bloodType: regBloodType,
+          allergies: regAllergies,
+          department: regDepartment,
+          specialization: regSpecialization,
+          designation: regDesignation,
+          shift: regShift,
+          employeeId: regEmployeeId
+        });
+      } else {
+        await onUpdateUserProfile({
+          name: regFullName.trim(),
+          email: regEmail.trim(),
+          phone: regPhone.trim(),
+          department: currentUser.role === 'patient' ? undefined : regDepartment,
+          specialization: currentUser.role === 'doctor' ? regSpecialization : undefined,
+          title:
+            currentUser.role === 'doctor'
+              ? regSpecialization
+              : currentUser.role === 'staff'
+              ? regDesignation
+              : currentUser.title,
+          patientDetails:
+            currentUser.role === 'patient'
+              ? {
+                  age: Number(regAge) || 30,
+                  gender: regGender,
+                  bloodType: regBloodType,
+                  allergies: regAllergies.split(',').map((a) => a.trim()).filter(Boolean)
+                }
+              : undefined,
+          doctorDetails:
+            currentUser.role === 'doctor'
+              ? { availability: linkedDoctor?.availability || ['Monday', 'Wednesday', 'Friday'] }
+              : undefined,
+          staffDetails:
+            currentUser.role === 'staff'
+              ? {
+                  designation: regDesignation,
+                  shift: regShift,
+                  employeeId: regEmployeeId || linkedStaff?.employeeId || `EMP-${Math.floor(100 + Math.random() * 900)}`
+                }
+              : undefined
+        });
+      }
+    } finally {
+      setSavingRoleProfile(false);
+    }
+  };
+
   const roleLabel =
     currentUser.role === 'admin'
       ? 'Administrator'
+      : currentUser.role === 'director'
+      ? 'Hospital Director'
       : currentUser.role === 'doctor'
-      ? 'Medical Staff'
+      ? 'Doctor'
+      : currentUser.role === 'staff'
+      ? 'Staff Member'
       : 'Patient';
 
   return (
@@ -397,19 +580,49 @@ export default function UserProfileSection({
       {/* Profile Summary Header */}
       <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="flex items-center gap-4 min-w-0">
-            <div className="h-16 w-16 rounded-2xl bg-indigo-600 text-white flex items-center justify-center text-xl font-bold shrink-0">
-              {getInitials(currentUser.name)}
+          <div className="flex items-start sm:items-center gap-4 min-w-0">
+            <div className="relative shrink-0">
+              {currentUser.avatarUrl ? (
+                <img
+                  src={currentUser.avatarUrl}
+                  alt={currentUser.name}
+                  className="h-20 w-20 rounded-2xl object-cover border-2 border-indigo-100 shadow-sm"
+                />
+              ) : (
+                <div className="h-20 w-20 rounded-2xl bg-indigo-600 text-white flex items-center justify-center text-2xl font-bold">
+                  {getUserInitials(currentUser.name)}
+                </div>
+              )}
+              <button
+                type="button"
+                onClick={() => photoInputRef.current?.click()}
+                disabled={uploadingPhoto}
+                className="absolute -bottom-1.5 -right-1.5 h-8 w-8 rounded-full bg-white border border-slate-200 shadow-sm hover:bg-indigo-50 text-indigo-600 flex items-center justify-center cursor-pointer disabled:opacity-50"
+                title="Upload profile photo"
+              >
+                <Camera className="h-4 w-4" />
+              </button>
+              <input
+                ref={photoInputRef}
+                type="file"
+                accept="image/png,image/jpeg,image/webp,image/gif"
+                onChange={handlePhotoSelected}
+                className="hidden"
+              />
             </div>
-            <div className="min-w-0 space-y-1">
+
+            <div className="min-w-0 space-y-1.5">
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-xl font-bold text-slate-900 truncate">{currentUser.name}</h2>
                 <span className="text-xs font-semibold px-2.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100">
                   {roleLabel}
                 </span>
+                <span className="text-xs font-semibold px-2.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  Day {dayOnWebsite} on CareFlow
+                </span>
               </div>
               <p className="text-sm text-slate-600">{currentUser.title}</p>
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 pt-0.5">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
                 <span className="inline-flex items-center gap-1.5">
                   <Mail className="h-3.5 w-3.5 text-slate-400" />
                   {userEmail}
@@ -420,20 +633,52 @@ export default function UserProfileSection({
                     {userPhone}
                   </span>
                 )}
+                <span className="inline-flex items-center gap-1.5">
+                  <Calendar className="h-3.5 w-3.5 text-slate-400" />
+                  Joined {joinedLabel}
+                </span>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => photoInputRef.current?.click()}
+                  disabled={uploadingPhoto}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold cursor-pointer transition disabled:opacity-50"
+                >
+                  <Upload className="h-3.5 w-3.5" />
+                  {uploadingPhoto ? 'Saving…' : currentUser.avatarUrl ? 'Change Photo' : 'Upload Photo'}
+                </button>
+                {currentUser.avatarUrl && (
+                  <button
+                    type="button"
+                    onClick={handleRemovePhoto}
+                    disabled={uploadingPhoto}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-slate-200 text-xs font-semibold cursor-pointer transition"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    Remove
+                  </button>
+                )}
+                {photoError && <span className="text-xs font-medium text-rose-600">{photoError}</span>}
               </div>
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-3 sm:gap-4 shrink-0">
-            <div className="bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-center">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 shrink-0">
+            <div className="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-3 text-center">
+              <div className="text-lg font-bold text-indigo-700">Day {dayOnWebsite}</div>
+              <div className="text-[11px] font-medium text-slate-500 whitespace-nowrap">{activeDaysCount} active {activeDaysCount === 1 ? 'day' : 'days'}</div>
+            </div>
+            <div className="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-3 text-center">
               <div className="text-lg font-bold text-slate-900">{visibleRegistrations.length}</div>
               <div className="text-[11px] font-medium text-slate-500 whitespace-nowrap">Dept. Regs</div>
             </div>
-            <div className="bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-center">
+            <div className="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-3 text-center">
               <div className="text-lg font-bold text-slate-900">{todayActivityCount}</div>
               <div className="text-[11px] font-medium text-slate-500 whitespace-nowrap">Today Logged</div>
             </div>
-            <div className="bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-center">
+            <div className="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-3 text-center">
               <div className="text-lg font-bold text-slate-900">{userAppointments.length}</div>
               <div className="text-[11px] font-medium text-slate-500 whitespace-nowrap">Appointments</div>
             </div>
@@ -442,6 +687,18 @@ export default function UserProfileSection({
 
         {/* Sub-navigation Tabs */}
         <div className="mt-6 pt-4 border-t border-slate-100 flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => setActiveSubTab('register')}
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition cursor-pointer ${
+              activeSubTab === 'register'
+                ? 'bg-indigo-600 text-white shadow-sm'
+                : 'bg-slate-50 text-slate-600 hover:bg-slate-100 hover:text-slate-900 border border-slate-200'
+            }`}
+          >
+            <UserPlus className="h-4 w-4" />
+            {isAdmin ? 'Patient / Doctor / Staff Registration' : 'My Role Details'}
+          </button>
           <button
             type="button"
             onClick={() => setActiveSubTab('departments')}
@@ -480,6 +737,298 @@ export default function UserProfileSection({
           </button>
         </div>
       </div>
+
+      {/* TAB 0: Patient / Doctor / Staff Role Registration */}
+      {activeSubTab === 'register' && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <form
+            onSubmit={handleRoleRegistrationSubmit}
+            className="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4"
+          >
+            <div>
+              <h3 className="text-base font-bold text-slate-900">
+                {isAdmin ? 'Register Patient, Doctor, or Staff' : `Update Your ${roleLabel} Registration Details`}
+              </h3>
+              <p className="text-xs text-slate-500 mt-0.5">
+                {isAdmin
+                  ? 'Add a new patient, doctor, or staff member record directly into the website registry.'
+                  : 'Keep your own profile information accurate and up to date. Only you (and hospital administrators) can manage your profile.'}
+              </p>
+            </div>
+
+            {isAdmin && (
+              <div className="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
+                {(['patient', 'doctor', 'staff'] as const).map((r) => (
+                  <button
+                    key={r}
+                    type="button"
+                    onClick={() => setRegTargetRole(r)}
+                    className={`py-1.5 rounded-lg text-xs font-bold capitalize cursor-pointer transition ${
+                      regTargetRole === r ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    {r}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {roleFormError && (
+              <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
+                {roleFormError}
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="text-xs font-semibold text-slate-600 block mb-1">Full Name *</label>
+                <input
+                  type="text"
+                  required
+                  value={regFullName}
+                  onChange={(e) => setRegFullName(e.target.value)}
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:border-indigo-500"
+                />
+              </div>
+              <div>
+                <label className="text-xs font-semibold text-slate-600 block mb-1">Email Address *</label>
+                <input
+                  type="email"
+                  required
+                  value={regEmail}
+                  onChange={(e) => setRegEmail(e.target.value)}
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:border-indigo-500"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="text-xs font-semibold text-slate-600 block mb-1">Phone Number</label>
+              <input
+                type="tel"
+                value={regPhone}
+                onChange={(e) => setRegPhone(e.target.value)}
+                placeholder="+1 (555) 000-0000"
+                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:border-indigo-500"
+              />
+            </div>
+
+            {(isAdmin ? regTargetRole : currentUser.role) === 'patient' && (
+              <>
+                <div className="grid grid-cols-3 gap-3">
+                  <div>
+                    <label className="text-xs font-semibold text-slate-600 block mb-1">Age</label>
+                    <input
+                      type="number"
+                      min="1"
+                      max="125"
+                      value={regAge}
+                      onChange={(e) => setRegAge(e.target.value)}
+                      className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:border-indigo-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold text-slate-600 block mb-1">Gender</label>
+                    <select
+                      value={regGender}
+                      onChange={(e) => setRegGender(e.target.value)}
+                      className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:outline-none focus:border-indigo-500"
+                    >
+                      <option value="Female">Female</option>
+                      <option value="Male">Male</option>
+                      <option value="Other">Other</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold text-slate-600 block mb-1">Blood Type</label>
+                    <select
+                      value={regBloodType}
+                      onChange={(e) => setRegBloodType(e.target.value)}
+                      className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:outline-none focus:border-indigo-500"
+                    >
+                      {['O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-'].map((bt) => (
+                        <option key={bt} value={bt}>{bt}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label className="text-xs font-semibold text-slate-600 block mb-1">Allergies (comma-separated)</label>
+                  <input
+                    type="text"
+                    value={regAllergies}
+                    onChange={(e) => setRegAllergies(e.target.value)}
+                    placeholder="Penicillin, Peanuts, None"
+                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:border-indigo-500"
+                  />
+                </div>
+              </>
+            )}
+
+            {(isAdmin ? regTargetRole : currentUser.role) === 'doctor' && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="text-xs font-semibold text-slate-600 block mb-1">Department</label>
+                  <select
+                    value={regDepartment}
+                    onChange={(e) => setRegDepartment(e.target.value)}
+                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:outline-none focus:border-indigo-500"
+                  >
+                    {departments.map((d) => (
+                      <option key={d.id} value={d.name}>{d.name}</option>
+                    ))}
+                    <option value="General Medicine">General Medicine</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="text-xs font-semibold text-slate-600 block mb-1">Specialization</label>
+                  <input
+                    type="text"
+                    value={regSpecialization}
+                    onChange={(e) => setRegSpecialization(e.target.value)}
+                    placeholder="Cardiology, Pediatrics..."
+                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:border-indigo-500"
+                  />
+                </div>
+              </div>
+            )}
+
+            {(isAdmin ? regTargetRole : currentUser.role) === 'staff' && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="text-xs font-semibold text-slate-600 block mb-1">Department</label>
+                  <select
+                    value={regDepartment}
+                    onChange={(e) => setRegDepartment(e.target.value)}
+                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:outline-none focus:border-indigo-500"
+                  >
+                    {departments.map((d) => (
+                      <option key={d.id} value={d.name}>{d.name}</option>
+                    ))}
+                    <option value="General Medicine">General Medicine</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="text-xs font-semibold text-slate-600 block mb-1">Designation</label>
+                  <input
+                    type="text"
+                    value={regDesignation}
+                    onChange={(e) => setRegDesignation(e.target.value)}
+                    placeholder="Nurse, Lab Tech, Coordinator..."
+                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:border-indigo-500"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-semibold text-slate-600 block mb-1">Shift</label>
+                  <select
+                    value={regShift}
+                    onChange={(e) => setRegShift(e.target.value as StaffMember['shift'])}
+                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:outline-none focus:border-indigo-500"
+                  >
+                    {(['Morning', 'Afternoon', 'Night', 'Rotating'] as const).map((sh) => (
+                      <option key={sh} value={sh}>{sh}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="text-xs font-semibold text-slate-600 block mb-1">Employee ID</label>
+                  <input
+                    type="text"
+                    value={regEmployeeId}
+                    onChange={(e) => setRegEmployeeId(e.target.value)}
+                    placeholder="EMP-204"
+                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:border-indigo-500"
+                  />
+                </div>
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={savingRoleProfile}
+              className="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2.5 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+            >
+              <CheckCircle2 className="h-4 w-4" />
+              {savingRoleProfile
+                ? 'Saving…'
+                : isAdmin
+                ? `Register ${regTargetRole.charAt(0).toUpperCase() + regTargetRole.slice(1)}`
+                : 'Save My Profile Details'}
+            </button>
+          </form>
+
+          {/* Right Panel: Your Day on CareFlow + Staff/Role Directory (for Admin) */}
+          <div className="lg:col-span-6 space-y-6">
+            <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+              <div className="flex items-center justify-between">
+                <h3 className="text-base font-bold text-slate-900">Your Days on CareFlow</h3>
+                <span className="text-xs font-bold text-indigo-700 bg-indigo-50 border border-indigo-100 px-2.5 py-1 rounded-lg">
+                  Day {dayOnWebsite}
+                </span>
+              </div>
+              <dl className="divide-y divide-slate-100 text-sm">
+                <div className="py-2.5 flex justify-between gap-4">
+                  <dt className="text-slate-500">Today</dt>
+                  <dd className="font-semibold text-slate-900 text-right">{todayLabel}</dd>
+                </div>
+                <div className="py-2.5 flex justify-between gap-4">
+                  <dt className="text-slate-500">Member Since</dt>
+                  <dd className="font-semibold text-slate-900 text-right">{joinedLabel}</dd>
+                </div>
+                <div className="py-2.5 flex justify-between gap-4">
+                  <dt className="text-slate-500">Days Active on Website</dt>
+                  <dd className="font-semibold text-emerald-700 text-right">
+                    {activeDaysCount} {activeDaysCount === 1 ? 'day' : 'days'}
+                  </dd>
+                </div>
+              </dl>
+              {Array.isArray(currentUser.activeDays) && currentUser.activeDays.length > 0 && (
+                <div className="pt-1">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-2">
+                    Recent Active Days
+                  </span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {currentUser.activeDays.slice(-7).reverse().map((day) => (
+                      <span
+                        key={day}
+                        className="text-xs font-medium px-2.5 py-1 rounded-md bg-slate-100 text-slate-700 border border-slate-200"
+                      >
+                        {day}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {(isAdmin || currentUser.role === 'director') && (
+              <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-3">
+                <h3 className="text-base font-bold text-slate-900">
+                  Registered Staff Directory ({staffMembers.length})
+                </h3>
+                <div className="divide-y divide-slate-100 max-h-64 overflow-y-auto">
+                  {staffMembers.map((member) => (
+                    <div key={member.id} className="py-2.5 flex items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-slate-900 truncate">{member.name}</p>
+                        <p className="text-xs text-slate-500 truncate">
+                          {member.designation} · {member.department} · {member.shift} shift
+                        </p>
+                      </div>
+                      <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-600 shrink-0">
+                        {member.employeeId}
+                      </span>
+                    </div>
+                  ))}
+                  {staffMembers.length === 0 && (
+                    <p className="text-xs text-slate-400 py-4">No staff members registered yet.</p>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* TAB 1: Department Registration */}
       {activeSubTab === 'departments' && (

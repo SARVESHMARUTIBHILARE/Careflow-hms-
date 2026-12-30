@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import { 
   Database, 
   Terminal, 
@@ -14,12 +14,44 @@ import {
   CheckCircle, 
   Server, 
   BarChart3, 
-  Table, 
   ArrowRight,
-  Activity
+  Activity,
+  Users,
+  Search
 } from 'lucide-react';
-import { AuditLog, Appointment } from '../types';
+import {
+  AdmissionRecord,
+  AppUser,
+  Appointment,
+  AuditLog,
+  DailyActivity,
+  Department,
+  DepartmentRegistration,
+  Doctor,
+  FinancialEntry,
+  Patient,
+  ResignationRecord,
+  Resource,
+  StaffMember,
+  UserRole
+} from '../types';
+import { getDayOnWebsite, getUserInitials } from '../utils/profileImage';
 import QueryDistributionVisualizer from './QueryDistributionVisualizer';
+
+export type DbSchemaTable =
+  | 'users'
+  | 'patients'
+  | 'doctors'
+  | 'staff_members'
+  | 'appointments'
+  | 'departments'
+  | 'resources'
+  | 'department_registrations'
+  | 'daily_activities'
+  | 'admissions'
+  | 'resignations'
+  | 'financial_entries'
+  | 'audit_logs';
 
 interface DatabaseAuditingProps {
   queryInput: string;
@@ -29,13 +61,40 @@ interface DatabaseAuditingProps {
     columns: string[];
     rows: Record<string, any>[];
   } | null;
-  selectedSchemaTable: 'patients' | 'doctors' | 'appointments' | 'departments' | 'resources' | 'audit_logs';
-  setSelectedSchemaTable: (table: 'patients' | 'doctors' | 'appointments' | 'departments' | 'resources' | 'audit_logs') => void;
+  selectedSchemaTable: DbSchemaTable;
+  setSelectedSchemaTable: (table: DbSchemaTable) => void;
   getSchemaColumns: () => Array<{ name: string; type: string; constraints: string }>;
   auditLogs: AuditLog[];
   appointments?: Appointment[];
+  allUsers?: AppUser[];
+  patients?: Patient[];
+  doctors?: Doctor[];
+  staffMembers?: StaffMember[];
+  departments?: Department[];
+  resources?: Resource[];
+  departmentRegistrations?: DepartmentRegistration[];
+  dailyActivities?: DailyActivity[];
+  admissions?: AdmissionRecord[];
+  resignations?: ResignationRecord[];
+  financialEntries?: FinancialEntry[];
   onRunPreset?: (query: string) => void;
 }
+
+const ALL_SCHEMA_TABLES: DbSchemaTable[] = [
+  'users',
+  'patients',
+  'doctors',
+  'staff_members',
+  'appointments',
+  'departments',
+  'resources',
+  'department_registrations',
+  'daily_activities',
+  'admissions',
+  'resignations',
+  'financial_entries',
+  'audit_logs'
+];
 
 export default function DatabaseAuditing({
   queryInput,
@@ -47,9 +106,22 @@ export default function DatabaseAuditing({
   getSchemaColumns,
   auditLogs,
   appointments = [],
+  allUsers = [],
+  patients = [],
+  doctors = [],
+  staffMembers = [],
+  departments = [],
+  resources = [],
+  departmentRegistrations = [],
+  dailyActivities = [],
+  admissions = [],
+  resignations = [],
+  financialEntries = [],
   onRunPreset,
 }: DatabaseAuditingProps) {
-  const [activeAuditingTab, setActiveAuditingTab] = useState<'sandbox' | 'distribution'>('sandbox');
+  const [activeAuditingTab, setActiveAuditingTab] = useState<'users' | 'sandbox' | 'distribution'>('users');
+  const [userSearch, setUserSearch] = useState('');
+  const [userRoleFilter, setUserRoleFilter] = useState<'all' | UserRole>('all');
   const [dbStatus, setDbStatus] = useState<any>(null);
   const [isProcessing, setIsProcessing] = useState(false);
   const [msg, setMsg] = useState('');
@@ -125,6 +197,96 @@ export default function DatabaseAuditing({
     }
   };
 
+  const tableDataMap: Record<DbSchemaTable, any[]> = useMemo(
+    () => ({
+      users: allUsers,
+      patients,
+      doctors,
+      staff_members: staffMembers,
+      appointments,
+      departments,
+      resources,
+      department_registrations: departmentRegistrations,
+      daily_activities: dailyActivities,
+      admissions,
+      resignations,
+      financial_entries: financialEntries,
+      audit_logs: auditLogs
+    }),
+    [
+      allUsers,
+      patients,
+      doctors,
+      staffMembers,
+      appointments,
+      departments,
+      resources,
+      departmentRegistrations,
+      dailyActivities,
+      admissions,
+      resignations,
+      financialEntries,
+      auditLogs
+    ]
+  );
+
+  const filteredUsers = useMemo(() => {
+    const q = userSearch.trim().toLowerCase();
+    return allUsers.filter((u) => {
+      if (userRoleFilter !== 'all' && u.role !== userRoleFilter) return false;
+      if (!q) return true;
+      return (
+        u.name.toLowerCase().includes(q) ||
+        u.username.toLowerCase().includes(q) ||
+        (u.email || '').toLowerCase().includes(q) ||
+        (u.department || '').toLowerCase().includes(q) ||
+        (u.title || '').toLowerCase().includes(q) ||
+        u.id.toLowerCase().includes(q)
+      );
+    });
+  }, [allUsers, userRoleFilter, userSearch]);
+
+  const roleCounts = useMemo(() => {
+    const counts: Record<UserRole, number> = { admin: 0, director: 0, doctor: 0, staff: 0, patient: 0 };
+    allUsers.forEach((u) => {
+      if (u.role in counts) counts[u.role] += 1;
+    });
+    return counts;
+  }, [allUsers]);
+
+  const handleExportAllUsersCsv = () => {
+    const headers = ['User ID', 'Name', 'Username', 'Role', 'Email', 'Phone', 'Department', 'Title', 'Photo Saved', 'Joined Date', 'Day On Website', 'Active Days'];
+    const rows = filteredUsers.map((u) => [
+      u.id,
+      u.name,
+      u.username,
+      u.role,
+      u.email || '',
+      u.phone || '',
+      u.department || '',
+      u.title || '',
+      u.avatarUrl ? 'Yes' : 'No',
+      u.joinedAt ? u.joinedAt.slice(0, 10) : '',
+      getDayOnWebsite(u.joinedAt),
+      Array.isArray(u.activeDays) ? u.activeDays.length : 1
+    ]);
+    const csv = [
+      headers.join(','),
+      ...rows.map((r) => r.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))
+    ].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `careflow_all_users_${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
+  const selectedTableRows = tableDataMap[selectedSchemaTable] || [];
+
   return (
     <div id="view-database" className="space-y-6 animate-fadeIn">
       {/* Header section */}
@@ -149,11 +311,11 @@ export default function DatabaseAuditing({
           </div>
           <div>
             <h2 className="text-xl font-black text-slate-900 tracking-tight flex items-center gap-2">
-              Secure Database Sandbox <span className="text-xs bg-rose-50 text-rose-700 border border-rose-100 px-2.5 py-0.5 rounded-full font-bold">Ledger Verified</span>
+              Database Portal & All Users Vault <span className="text-xs bg-rose-50 text-rose-700 border border-rose-100 px-2.5 py-0.5 rounded-full font-bold">{allUsers.length} Users Stored</span>
             </h2>
             <p className="text-xs text-slate-500 font-bold mt-0.5 flex items-center gap-1.5">
               <span className="h-1.5 w-1.5 rounded-full bg-rose-500"></span>
-              HIPAA compliant structured relational database tables, sandbox SQL editor, and SHA-256 integrity logs.
+              Centralized storage for all Admin, Director, Doctor, Staff & Patient accounts, photos, registrations, and SQL audit logs.
             </p>
           </div>
         </div>
@@ -161,7 +323,21 @@ export default function DatabaseAuditing({
 
       {/* Sub-navigation Tabs: Database & Auditing */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-2">
-        <div className="flex gap-2 bg-slate-100 p-1.5 rounded-xl border border-slate-200">
+        <div className="flex flex-wrap gap-2 bg-slate-100 p-1.5 rounded-xl border border-slate-200">
+          <button
+            type="button"
+            id="tab-btn-all-users"
+            onClick={() => setActiveAuditingTab('users')}
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition cursor-pointer ${
+              activeAuditingTab === 'users'
+                ? 'bg-rose-600 text-white shadow-sm'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
+            }`}
+          >
+            <Users className={`h-4 w-4 ${activeAuditingTab === 'users' ? 'text-white' : 'text-rose-600'}`} />
+            <span>All Stored Users ({allUsers.length})</span>
+          </button>
+
           <button
             type="button"
             id="tab-btn-sql-sandbox"
@@ -205,6 +381,160 @@ export default function DatabaseAuditing({
           <span>Active Result: <strong className="font-mono text-slate-700">{queryResult?.rows ? `${queryResult.rows.length} records` : 'Ready'}</strong></span>
         </div>
       </div>
+
+      {/* Tab 0: All Stored Users Data */}
+      {activeAuditingTab === 'users' && (
+        <div className="space-y-5">
+          {/* Role Count Summary */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            {([
+              ['all', 'All Users', allUsers.length, 'bg-slate-900 text-white'],
+              ['admin', 'Admins', roleCounts.admin, 'bg-indigo-50 text-indigo-700 border border-indigo-100'],
+              ['director', 'Directors', roleCounts.director, 'bg-amber-50 text-amber-700 border border-amber-100'],
+              ['doctor', 'Doctors', roleCounts.doctor, 'bg-emerald-50 text-emerald-700 border border-emerald-100'],
+              ['staff', 'Staff', roleCounts.staff, 'bg-teal-50 text-teal-700 border border-teal-100'],
+              ['patient', 'Patients', roleCounts.patient, 'bg-sky-50 text-sky-700 border border-sky-100']
+            ] as const).map(([key, label, count, style]) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setUserRoleFilter(key)}
+                className={`p-3.5 rounded-xl text-left transition cursor-pointer ${style} ${
+                  userRoleFilter === key ? 'ring-2 ring-offset-1 ring-rose-500' : 'hover:opacity-90'
+                }`}
+              >
+                <span className="text-[10px] font-bold uppercase tracking-wider opacity-80 block">{label}</span>
+                <span className="text-xl font-black mt-0.5 block">{count}</span>
+              </button>
+            ))}
+          </div>
+
+          <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
+            <div className="flex flex-col md:flex-row gap-3 md:items-center justify-between">
+              <div className="relative flex-1 max-w-md">
+                <Search className="h-4 w-4 text-slate-400 absolute left-3 top-2.5" />
+                <input
+                  type="text"
+                  value={userSearch}
+                  onChange={(e) => setUserSearch(e.target.value)}
+                  placeholder="Search stored users by name, email, role, ID, department..."
+                  className="w-full pl-9 pr-3 py-2 text-xs font-semibold rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-rose-500 focus:outline-none"
+                />
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveAuditingTab('sandbox');
+                    setQueryInput('SELECT * FROM users;');
+                    if (onRunPreset) onRunPreset('SELECT * FROM users;');
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer"
+                >
+                  <Terminal className="h-3.5 w-3.5" />
+                  Query in SQL
+                </button>
+                <button
+                  type="button"
+                  onClick={handleExportAllUsersCsv}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 text-xs font-bold transition cursor-pointer"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  Export All Users CSV
+                </button>
+              </div>
+            </div>
+
+            <div className="overflow-x-auto rounded-xl border border-slate-200 max-h-[460px] overflow-y-auto">
+              <table className="w-full text-left border-collapse text-xs">
+                <thead className="sticky top-0 bg-slate-50 border-b border-slate-200 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                  <tr>
+                    <th className="p-3">User & Photo</th>
+                    <th className="p-3">Role</th>
+                    <th className="p-3">Email & Phone</th>
+                    <th className="p-3">Department / Title</th>
+                    <th className="p-3">Day on Site</th>
+                    <th className="p-3">Joined</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredUsers.length === 0 ? (
+                    <tr>
+                      <td colSpan={6} className="p-8 text-center text-slate-500 font-medium">
+                        No stored users match your current filter.
+                      </td>
+                    </tr>
+                  ) : (
+                    filteredUsers.slice(0, 100).map((u) => {
+                      const roleBadge =
+                        u.role === 'admin'
+                          ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
+                          : u.role === 'director'
+                          ? 'bg-amber-50 text-amber-700 border-amber-200'
+                          : u.role === 'doctor'
+                          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                          : u.role === 'staff'
+                          ? 'bg-teal-50 text-teal-700 border-teal-200'
+                          : 'bg-sky-50 text-sky-700 border-sky-200';
+                      return (
+                        <tr key={u.id} className="border-b border-slate-100 last:border-0 hover:bg-slate-50">
+                          <td className="p-3">
+                            <div className="flex items-center gap-2.5 min-w-[180px]">
+                              {u.avatarUrl ? (
+                                <img
+                                  src={u.avatarUrl}
+                                  alt={u.name}
+                                  className="h-8 w-8 rounded-full object-cover border border-slate-200 shrink-0"
+                                />
+                              ) : (
+                                <div className="h-8 w-8 rounded-full bg-slate-800 text-white text-[10px] font-bold flex items-center justify-center shrink-0">
+                                  {getUserInitials(u.name)}
+                                </div>
+                              )}
+                              <div className="min-w-0">
+                                <div className="font-bold text-slate-900 truncate">{u.name}</div>
+                                <div className="font-mono text-[10px] text-slate-400">@{u.username} · {u.id}</div>
+                              </div>
+                            </div>
+                          </td>
+                          <td className="p-3">
+                            <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-md border ${roleBadge}`}>
+                              {u.role}
+                            </span>
+                          </td>
+                          <td className="p-3">
+                            <div className="font-medium text-slate-700">{u.email || `${u.username}@careflow.com`}</div>
+                            {u.phone && <div className="text-[10px] text-slate-400">{u.phone}</div>}
+                          </td>
+                          <td className="p-3">
+                            <div className="font-semibold text-slate-800">{u.department || '—'}</div>
+                            <div className="text-[10px] text-slate-500 truncate max-w-[190px]">{u.title}</div>
+                          </td>
+                          <td className="p-3 whitespace-nowrap">
+                            <span className="font-bold text-emerald-700">Day {getDayOnWebsite(u.joinedAt)}</span>
+                            <div className="text-[10px] text-slate-400">
+                              {Array.isArray(u.activeDays) ? u.activeDays.length : 1} active day(s)
+                            </div>
+                          </td>
+                          <td className="p-3 font-mono text-[11px] text-slate-500 whitespace-nowrap">
+                            {u.joinedAt ? u.joinedAt.slice(0, 10) : '—'}
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+              </table>
+            </div>
+            {filteredUsers.length > 100 && (
+              <p className="text-[11px] text-slate-500 font-medium">
+                Showing first 100 of {filteredUsers.length} matching users. Use search, role filters, or CSV export to view all records.
+              </p>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Tab 1: SQL Sandbox & Ledger Explorer */}
       {activeAuditingTab === 'sandbox' && (
@@ -402,19 +732,26 @@ export default function DatabaseAuditing({
               </h3>
               <p className="text-xs text-slate-500 font-medium">Select a system entity to inspect its structural design and relational attributes.</p>
 
-              <div className="flex flex-wrap gap-1.5 bg-slate-50 p-1 rounded-lg border border-slate-200 shadow-inner">
-                {(['patients', 'doctors', 'appointments', 'departments', 'resources', 'audit_logs'] as const).map((tbl) => (
+              <div className="flex flex-wrap gap-1.5 bg-slate-50 p-1.5 rounded-lg border border-slate-200 shadow-inner">
+                {ALL_SCHEMA_TABLES.map((tbl) => (
                   <button
                     key={tbl}
                     id={`schema-tab-btn-${tbl}`}
                     onClick={() => setSelectedSchemaTable(tbl)}
-                    className={`text-xs px-3 py-2 rounded-md font-semibold transition cursor-pointer ${
+                    className={`text-xs px-2.5 py-1.5 rounded-md font-semibold transition cursor-pointer inline-flex items-center gap-1.5 ${
                       selectedSchemaTable === tbl
                         ? 'bg-indigo-600 text-white shadow-sm'
                         : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100'
                     }`}
                   >
-                    {tbl}
+                    <span>{tbl}</span>
+                    <span
+                      className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full ${
+                        selectedSchemaTable === tbl ? 'bg-white/20 text-white' : 'bg-slate-200/80 text-slate-600'
+                      }`}
+                    >
+                      {(tableDataMap[tbl] || []).length}
+                    </span>
                   </button>
                 ))}
               </div>
@@ -438,6 +775,58 @@ export default function DatabaseAuditing({
                     ))}
                   </tbody>
                 </table>
+              </div>
+
+              <div className="pt-2 space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-slate-700">
+                    Live Stored Records: <code className="text-indigo-600 font-mono">{selectedSchemaTable}</code> ({selectedTableRows.length})
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const q = `SELECT * FROM ${selectedSchemaTable};`;
+                      setQueryInput(q);
+                      if (onRunPreset) onRunPreset(q);
+                    }}
+                    className="text-[11px] font-bold text-indigo-600 hover:text-indigo-800 cursor-pointer"
+                  >
+                    Run SELECT * →
+                  </button>
+                </div>
+                <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white max-h-48 overflow-y-auto">
+                  {selectedTableRows.length === 0 ? (
+                    <div className="p-4 text-center text-xs text-slate-500">No records stored in {selectedSchemaTable} yet.</div>
+                  ) : (
+                    <table className="w-full text-left border-collapse text-[11px] font-mono">
+                      <thead className="sticky top-0 bg-slate-50 border-b border-slate-200 text-slate-500">
+                        <tr>
+                          {Object.keys(selectedTableRows[0]).slice(0, 6).map((col) => (
+                            <th key={col} className="p-2 font-bold uppercase tracking-wider">{col}</th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {selectedTableRows.slice(0, 15).map((row, rIdx) => (
+                          <tr key={rIdx} className="border-b border-slate-100 last:border-0 hover:bg-slate-50">
+                            {Object.keys(selectedTableRows[0]).slice(0, 6).map((col) => {
+                              const rawVal = row[col];
+                              const display =
+                                col === 'avatarUrl'
+                                  ? rawVal
+                                    ? '[Photo Saved]'
+                                    : 'None'
+                                  : typeof rawVal === 'object' && rawVal !== null
+                                  ? JSON.stringify(rawVal).slice(0, 48)
+                                  : String(rawVal ?? '—').slice(0, 48);
+                              return <td key={col} className="p-2 text-slate-700 whitespace-nowrap">{display}</td>;
+                            })}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  )}
+                </div>
               </div>
             </div>
 

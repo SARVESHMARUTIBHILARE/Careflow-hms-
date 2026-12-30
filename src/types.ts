@@ -151,3 +151,72 @@ export interface DailyActivity {
   details: string;
   timestamp: string;
 }
+
+export type UserRole = 'admin' | 'director' | 'doctor' | 'staff' | 'patient';
+
+export interface AppUser {
+  id: string;
+  username: string;
+  email?: string;
+  role: UserRole;
+  name: string;
+  title: string;
+  patientId: string | null;
+  doctorId: string | null;
+  staffId?: string | null;
+  phone?: string;
+  department?: string;
+  specialization?: string;
+  avatarUrl?: string | null;
+  joinedAt?: string;
+  lastActiveAt?: string;
+  activeDays?: string[];
+}
+
+export interface StaffMember {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  department: string;
+  designation: string;
+  shift: 'Morning' | 'Afternoon' | 'Night' | 'Rotating';
+  employeeId: string;
+  joinedAt: string;
+  status: 'Active' | 'Resigned';
+}
+
+export interface AdmissionRecord {
+  id: string;
+  patientId?: string;
+  patientName: string;
+  department: string;
+  room: string;
+  admittedDate: string;
+  dischargedDate?: string;
+  status: 'Admitted' | 'Discharged';
+  reason: string;
+  attendingDoctor?: string;
+}
+
+export interface ResignationRecord {
+  id: string;
+  personName: string;
+  role: 'Doctor' | 'Staff' | 'Other';
+  department: string;
+  resignationDate: string;
+  reason: string;
+  status: 'Resigned' | 'Notice Period';
+}
+
+export interface FinancialEntry {
+  id: string;
+  date: string;
+  type: 'Revenue' | 'Expense';
+  category: string;
+  department: string;
+  description: string;
+  amount: number;
+  status: 'Cleared' | 'Pending';
+}
+

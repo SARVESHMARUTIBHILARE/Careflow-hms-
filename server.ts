@@ -23,20 +23,337 @@ if (fs.existsSync(DB_FILE) && !fs.existsSync(BACKUP_FILE)) {
   }
 }
 
+// --- Default Seed Data Helpers ---
+function todayDateKey(): string {
+  return new Date().toISOString().split('T')[0];
+}
+
+function getDefaultStaffMembers() {
+  return [
+    {
+      id: 's-201',
+      name: 'Priya Nair',
+      email: 'staff@careflow.com',
+      phone: '+1 (555) 234-8891',
+      department: 'Emergency',
+      designation: 'Charge Nurse & Ward Coordinator',
+      shift: 'Morning',
+      employeeId: 'EMP-201',
+      joinedAt: '2026-09-12T08:00:00.000Z',
+      status: 'Active'
+    },
+    {
+      id: 's-202',
+      name: 'Daniel Brooks',
+      email: 'daniel.brooks@careflow.com',
+      phone: '+1 (555) 391-4420',
+      department: 'Cardiology',
+      designation: 'Senior Lab Technician',
+      shift: 'Afternoon',
+      employeeId: 'EMP-202',
+      joinedAt: '2026-10-03T08:00:00.000Z',
+      status: 'Active'
+    },
+    {
+      id: 's-203',
+      name: 'Maya Patel',
+      email: 'maya.patel@careflow.com',
+      phone: '+1 (555) 701-1204',
+      department: 'Pediatrics',
+      designation: 'Patient Intake Specialist',
+      shift: 'Morning',
+      employeeId: 'EMP-203',
+      joinedAt: '2026-11-08T08:00:00.000Z',
+      status: 'Active'
+    }
+  ];
+}
+
+function getDefaultAdmissions() {
+  return [
+    {
+      id: 'adm-101',
+      patientId: 'p-101',
+      patientName: 'Sarah Miller',
+      department: 'Cardiology',
+      room: 'C-204',
+      admittedDate: '2026-12-26',
+      status: 'Admitted',
+      reason: 'Cardiac rhythm monitoring and medication adjustment',
+      attendingDoctor: 'Dr. Sarah Jenkins'
+    },
+    {
+      id: 'adm-102',
+      patientId: 'p-102',
+      patientName: 'Robert Chen',
+      department: 'Neurology',
+      room: 'N-112',
+      admittedDate: '2026-12-28',
+      status: 'Admitted',
+      reason: 'Migraine observation and MRI follow-up',
+      attendingDoctor: 'Dr. Marcus Vance'
+    },
+    {
+      id: 'adm-103',
+      patientId: 'p-103',
+      patientName: 'Emily Davis',
+      department: 'Pediatrics',
+      room: 'P-305',
+      admittedDate: '2026-12-19',
+      dischargedDate: '2026-12-24',
+      status: 'Discharged',
+      reason: 'Respiratory recovery observation',
+      attendingDoctor: 'Dr. Elena Rostova'
+    }
+  ];
+}
+
+function getDefaultResignations() {
+  return [
+    {
+      id: 'res-101',
+      personName: 'Dr. Kevin Alvarez',
+      role: 'Doctor',
+      department: 'Orthopedics',
+      resignationDate: '2026-11-30',
+      reason: 'Relocating to another city',
+      status: 'Resigned'
+    },
+    {
+      id: 'res-102',
+      personName: 'Hannah Moore',
+      role: 'Staff',
+      department: 'Emergency',
+      resignationDate: '2026-12-15',
+      reason: 'Pursuing graduate nursing degree',
+      status: 'Resigned'
+    },
+    {
+      id: 'res-103',
+      personName: 'Lucas Carter',
+      role: 'Staff',
+      department: 'Oncology',
+      resignationDate: '2027-01-10',
+      reason: 'Career transition — serving notice period',
+      status: 'Notice Period'
+    }
+  ];
+}
+
+function getDefaultFinancialEntries() {
+  return [
+    {
+      id: 'fin-101',
+      date: '2026-12-20',
+      type: 'Revenue',
+      category: 'Patient Billing',
+      department: 'Cardiology',
+      description: 'Inpatient cardiac care & diagnostic billing',
+      amount: 148500,
+      status: 'Cleared'
+    },
+    {
+      id: 'fin-102',
+      date: '2026-12-22',
+      type: 'Revenue',
+      category: 'Insurance Claims',
+      department: 'Emergency',
+      description: 'Monthly emergency trauma insurance reimbursements',
+      amount: 215000,
+      status: 'Cleared'
+    },
+    {
+      id: 'fin-103',
+      date: '2026-12-25',
+      type: 'Revenue',
+      category: 'Outpatient Clinics',
+      department: 'Neurology',
+      description: 'MRI & specialist consultation receipts',
+      amount: 92400,
+      status: 'Pending'
+    },
+    {
+      id: 'fin-104',
+      date: '2026-12-27',
+      type: 'Expense',
+      category: 'Payroll',
+      department: 'Hospital-Wide',
+      description: 'December doctors & nursing staff payroll',
+      amount: 196000,
+      status: 'Cleared'
+    },
+    {
+      id: 'fin-105',
+      date: '2026-12-28',
+      type: 'Expense',
+      category: 'Medical Supplies',
+      department: 'Emergency',
+      description: 'Surgical consumables & diagnostic kits',
+      amount: 42300,
+      status: 'Cleared'
+    },
+    {
+      id: 'fin-106',
+      date: '2026-12-29',
+      type: 'Expense',
+      category: 'Equipment Maintenance',
+      department: 'Cardiology',
+      description: 'Telemetry & ECG calibration contract',
+      amount: 18700,
+      status: 'Pending'
+    }
+  ];
+}
+
+function ensureSystemUsers(parsed: any) {
+  if (!Array.isArray(parsed.users)) parsed.users = [];
+  const defaultJoin = '2026-10-01T08:00:00.000Z';
+  const today = todayDateKey();
+
+  const hasDirector = parsed.users.some((u: any) => u.role === 'director' || u.id === 'u-director');
+  if (!hasDirector) {
+    parsed.users.push({
+      id: 'u-director',
+      username: 'director',
+      email: 'director@careflow.com',
+      passwordHash: '$2b$10$simulated_director',
+      role: 'director',
+      name: 'Dr. Eleanor Shaw',
+      title: 'Hospital Director & Executive Officer',
+      patientId: null,
+      doctorId: null,
+      staffId: null,
+      department: 'Executive Administration',
+      phone: '+1 (555) 900-0100',
+      avatarUrl: null,
+      joinedAt: '2026-08-15T08:00:00.000Z',
+      lastActiveAt: new Date().toISOString(),
+      activeDays: [today]
+    });
+  }
+
+  const hasStaff = parsed.users.some((u: any) => u.role === 'staff' || u.id === 'u-staff');
+  if (!hasStaff) {
+    parsed.users.push({
+      id: 'u-staff',
+      username: 'staff',
+      email: 'staff@careflow.com',
+      passwordHash: '$2b$10$simulated_staff',
+      role: 'staff',
+      name: 'Priya Nair',
+      title: 'Charge Nurse & Ward Coordinator',
+      patientId: null,
+      doctorId: null,
+      staffId: 's-201',
+      department: 'Emergency',
+      phone: '+1 (555) 234-8891',
+      avatarUrl: null,
+      joinedAt: '2026-09-12T08:00:00.000Z',
+      lastActiveAt: new Date().toISOString(),
+      activeDays: [today]
+    });
+  }
+
+  for (const u of parsed.users) {
+    if (!u.joinedAt) u.joinedAt = defaultJoin;
+    if (!Array.isArray(u.activeDays)) u.activeDays = [String(u.joinedAt).split('T')[0]];
+    if (typeof u.avatarUrl === 'undefined') u.avatarUrl = null;
+  }
+}
+
+function touchUserVisit(user: any) {
+  if (!user) return;
+  const nowIso = new Date().toISOString();
+  const today = nowIso.split('T')[0];
+  if (!user.joinedAt) user.joinedAt = nowIso;
+  user.lastActiveAt = nowIso;
+  if (!Array.isArray(user.activeDays)) user.activeDays = [];
+  if (!user.activeDays.includes(today)) {
+    user.activeDays.push(today);
+    if (user.activeDays.length > 365) {
+      user.activeDays = user.activeDays.slice(-365);
+    }
+  }
+}
+
+function isValidAvatarDataUrl(value: unknown): value is string {
+  if (typeof value !== 'string') return false;
+  if (value.length > 1_500_000) return false;
+  return /^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(value);
+}
+
+function serializeUser(user: any) {
+  return {
+    id: user.id,
+    username: user.username,
+    email: user.email || '',
+    role: user.role,
+    name: user.name,
+    title: user.title || 'User',
+    patientId: user.patientId || null,
+    doctorId: user.doctorId || null,
+    staffId: user.staffId || null,
+    phone: user.phone || '',
+    department: user.department || '',
+    specialization: user.specialization || '',
+    avatarUrl: user.avatarUrl || null,
+    joinedAt: user.joinedAt || new Date().toISOString(),
+    lastActiveAt: user.lastActiveAt || new Date().toISOString(),
+    activeDays: Array.isArray(user.activeDays) ? user.activeDays : [todayDateKey()]
+  };
+}
+
 // --- Helper for Database Operations ---
 function readDB() {
   try {
     if (!fs.existsSync(DB_FILE)) {
-      return { users: [], patients: [], doctors: [], appointments: [], departments: [], resources: [], audit_logs: [], department_registrations: [], daily_activities: [] };
+      const fresh: any = {
+        users: [],
+        patients: [],
+        doctors: [],
+        staff_members: getDefaultStaffMembers(),
+        appointments: [],
+        departments: [],
+        resources: [],
+        audit_logs: [],
+        department_registrations: [],
+        daily_activities: [],
+        admissions: getDefaultAdmissions(),
+        resignations: getDefaultResignations(),
+        financial_entries: getDefaultFinancialEntries()
+      };
+      ensureSystemUsers(fresh);
+      return fresh;
     }
     const data = fs.readFileSync(DB_FILE, 'utf8');
     const parsed = JSON.parse(data);
     if (!Array.isArray(parsed.department_registrations)) parsed.department_registrations = [];
     if (!Array.isArray(parsed.daily_activities)) parsed.daily_activities = [];
+    if (!Array.isArray(parsed.staff_members)) parsed.staff_members = getDefaultStaffMembers();
+    if (!Array.isArray(parsed.admissions)) parsed.admissions = getDefaultAdmissions();
+    if (!Array.isArray(parsed.resignations)) parsed.resignations = getDefaultResignations();
+    if (!Array.isArray(parsed.financial_entries)) parsed.financial_entries = getDefaultFinancialEntries();
+    ensureSystemUsers(parsed);
     return parsed;
   } catch (error) {
     console.error('Error reading DB file:', error);
-    return { users: [], patients: [], doctors: [], appointments: [], departments: [], resources: [], audit_logs: [], department_registrations: [], daily_activities: [] };
+    const fallback: any = {
+      users: [],
+      patients: [],
+      doctors: [],
+      staff_members: getDefaultStaffMembers(),
+      appointments: [],
+      departments: [],
+      resources: [],
+      audit_logs: [],
+      department_registrations: [],
+      daily_activities: [],
+      admissions: getDefaultAdmissions(),
+      resignations: getDefaultResignations(),
+      financial_entries: getDefaultFinancialEntries()
+    };
+    ensureSystemUsers(fallback);
+    return fallback;
   }
 }
 
@@ -126,7 +443,7 @@ function getAIClient(): GoogleGenAI {
 
 async function startServer() {
   const app = express();
-  app.use(express.json());
+  app.use(express.json({ limit: '5mb' }));
 
   // --- Authentication Endpoint ---
   app.post('/api/auth/login', (req, res) => {
@@ -164,6 +481,8 @@ async function startServer() {
         ? verifyPassword(passwordStr, user.passwordHash)
         : (
             passwordStr === 'admin' ||
+            passwordStr === 'director' ||
+            passwordStr === 'staff' ||
             passwordStr === 'password123' ||
             passwordStr === 'password' ||
             passwordStr === user.username ||
@@ -177,6 +496,7 @@ async function startServer() {
       : false;
 
     if (user && isValidPassword) {
+      touchUserVisit(user);
       const token = `jwt_session_token_${user.id}_${Date.now()}`;
       addAuditLog(db, user.name, 'USER_LOGIN', `Successful login via email/username. Role allocated: ${user.role}.`, 'Success', req.ip);
       writeDB(db);
@@ -184,15 +504,7 @@ async function startServer() {
       res.json({
         success: true,
         token,
-        user: {
-          id: user.id,
-          username: user.username,
-          role: user.role,
-          name: user.name,
-          title: user.title || 'User',
-          patientId: user.patientId || null,
-          doctorId: user.doctorId || null
-        }
+        user: serializeUser(user)
       });
     } else {
       addAuditLog(db, username || 'Unknown', 'USER_LOGIN_FAILED', `Failed login attempt for input: ${username}`, 'Warning', req.ip);
@@ -206,7 +518,24 @@ async function startServer() {
 
   // --- Registration Endpoint ---
   app.post('/api/auth/register', (req, res) => {
-    const { name, email, role, password, provider } = req.body;
+    const {
+      name,
+      email,
+      role,
+      password,
+      provider,
+      phone,
+      age,
+      gender,
+      bloodType,
+      allergies,
+      department,
+      specialization,
+      designation,
+      shift,
+      employeeId,
+      avatarUrl
+    } = req.body;
     const db = readDB();
 
     if (!email || !name) {
@@ -214,7 +543,7 @@ async function startServer() {
     }
 
     const emailLower = email.trim().toLowerCase();
-    
+
     // Check if email already registered
     let existingUser = db.users.find((u: any) =>
       (u.email && u.email.toLowerCase() === emailLower) ||
@@ -223,8 +552,11 @@ async function startServer() {
     if (!existingUser) {
       const existingDoc = db.doctors.find((d: any) => d.email && d.email.toLowerCase() === emailLower);
       const existingPat = db.patients.find((p: any) => p.email && p.email.toLowerCase() === emailLower);
-      if (existingDoc || existingPat) {
-        existingUser = db.users.find((u: any) => u.doctorId === existingDoc?.id || u.patientId === existingPat?.id);
+      const existingStaff = db.staff_members.find((s: any) => s.email && s.email.toLowerCase() === emailLower);
+      if (existingDoc || existingPat || existingStaff) {
+        existingUser = db.users.find((u: any) =>
+          u.doctorId === existingDoc?.id || u.patientId === existingPat?.id || u.staffId === existingStaff?.id
+        );
       }
     }
 
@@ -232,31 +564,46 @@ async function startServer() {
       return res.status(400).json({ success: false, message: 'This email is already registered. Please log in instead.' });
     }
 
-    const regRole = role === 'doctor' ? 'doctor' : 'patient';
+    const allowedRegRoles = ['patient', 'doctor', 'staff'];
+    const regRole = allowedRegRoles.includes(role) ? role : 'patient';
     const userId = `u-${Date.now()}`;
     const generatedUsername = emailLower.split('@')[0];
+    const nowIso = new Date().toISOString();
+    const today = nowIso.split('T')[0];
 
-    let patientId = null;
-    let doctorId = null;
+    let patientId: string | null = null;
+    let doctorId: string | null = null;
+    let staffId: string | null = null;
     let createdPatient: any = null;
     let createdDoctor: any = null;
+    let createdStaff: any = null;
     let formattedName = name.trim();
+    const safePhone = typeof phone === 'string' && phone.trim() ? phone.trim() : 'Not provided';
+    const safeDept = typeof department === 'string' && department.trim() ? department.trim() : 'General Medicine';
+    const safeSpec = typeof specialization === 'string' && specialization.trim() ? specialization.trim() : 'General Practice';
+    const safeAvatar = isValidAvatarDataUrl(avatarUrl) ? avatarUrl : null;
 
     if (regRole === 'patient') {
       const patientIdVal = `p-${Date.now()}`;
       patientId = patientIdVal;
+      const parsedAge = Number.isFinite(Number(age)) && Number(age) > 0 && Number(age) < 130 ? Math.round(Number(age)) : 30;
+      const parsedAllergies = Array.isArray(allergies)
+        ? allergies.map((a: any) => String(a).trim()).filter(Boolean)
+        : typeof allergies === 'string'
+          ? allergies.split(',').map((a: string) => a.trim()).filter(Boolean)
+          : [];
       createdPatient = {
         id: patientIdVal,
         name: formattedName,
         email: emailLower,
-        phone: 'Not provided',
-        age: 30,
-        gender: 'Other',
-        bloodType: 'O+',
-        allergies: [],
+        phone: safePhone,
+        age: parsedAge,
+        gender: typeof gender === 'string' && gender.trim() ? gender.trim() : 'Other',
+        bloodType: typeof bloodType === 'string' && bloodType.trim() ? bloodType.trim() : 'O+',
+        allergies: parsedAllergies,
         medicalHistory: [
           {
-            date: new Date().toISOString().split('T')[0],
+            date: today,
             condition: 'CareFlow Online Registration',
             doctor: 'System Intake',
             notes: `Signed up via ${provider || 'Email ID'}. Initial profile created.`,
@@ -266,20 +613,36 @@ async function startServer() {
         prescriptions: []
       };
       db.patients.push(createdPatient);
-    } else {
+    } else if (regRole === 'doctor') {
       const doctorIdVal = `d-${Date.now()}`;
       doctorId = doctorIdVal;
       formattedName = formattedName.startsWith('Dr.') ? formattedName : `Dr. ${formattedName}`;
       createdDoctor = {
         id: doctorIdVal,
         name: formattedName,
-        department: 'General Medicine',
-        specialization: 'General Practice',
+        department: safeDept,
+        specialization: safeSpec,
         email: emailLower,
         availability: ['Monday', 'Wednesday', 'Friday'],
         slots: ['09:00 AM', '10:00 AM', '11:00 AM', '02:00 PM', '03:00 PM']
       };
       db.doctors.push(createdDoctor);
+    } else {
+      const staffIdVal = `s-${Date.now()}`;
+      staffId = staffIdVal;
+      createdStaff = {
+        id: staffIdVal,
+        name: formattedName,
+        email: emailLower,
+        phone: safePhone,
+        department: safeDept,
+        designation: typeof designation === 'string' && designation.trim() ? designation.trim() : 'Clinical Support Staff',
+        shift: ['Morning', 'Afternoon', 'Night', 'Rotating'].includes(shift) ? shift : 'Morning',
+        employeeId: typeof employeeId === 'string' && employeeId.trim() ? employeeId.trim() : `EMP-${Math.floor(100 + Math.random() * 900)}`,
+        joinedAt: nowIso,
+        status: 'Active'
+      };
+      db.staff_members.push(createdStaff);
     }
 
     const newUser = {
@@ -289,9 +652,22 @@ async function startServer() {
       passwordHash: hashPassword(typeof password === 'string' && password.length > 0 ? password : 'password123'),
       role: regRole,
       name: formattedName,
-      title: regRole === 'doctor' ? 'General Practice Specialist' : 'Patient',
+      title:
+        regRole === 'doctor'
+          ? safeSpec
+          : regRole === 'staff'
+            ? (createdStaff?.designation || 'Clinical Support Staff')
+            : 'Patient',
       patientId,
-      doctorId
+      doctorId,
+      staffId,
+      phone: safePhone === 'Not provided' ? '' : safePhone,
+      department: regRole === 'patient' ? '' : safeDept,
+      specialization: regRole === 'doctor' ? safeSpec : '',
+      avatarUrl: safeAvatar,
+      joinedAt: nowIso,
+      lastActiveAt: nowIso,
+      activeDays: [today]
     };
 
     db.users.push(newUser);
@@ -303,17 +679,10 @@ async function startServer() {
     res.json({
       success: true,
       token,
-      user: {
-        id: userId,
-        username: generatedUsername,
-        role: regRole,
-        name: formattedName,
-        title: newUser.title,
-        patientId,
-        doctorId
-      },
+      user: serializeUser(newUser),
       patient: createdPatient,
-      doctor: createdDoctor
+      doctor: createdDoctor,
+      staffMember: createdStaff
     });
   });
 
@@ -347,6 +716,7 @@ async function startServer() {
 
     // If user already exists, log them in
     if (user) {
+      touchUserVisit(user);
       const token = `jwt_session_token_${user.id}_${Date.now()}`;
       addAuditLog(db, user.name, 'USER_LOGIN_OAUTH', `Logged in securely with ${provider} credential link.`, 'Success', req.ip);
       writeDB(db);
@@ -354,27 +724,24 @@ async function startServer() {
       return res.json({
         success: true,
         token,
-        user: {
-          id: user.id,
-          username: user.username,
-          role: user.role,
-          name: user.name,
-          title: user.title || 'User',
-          patientId: user.patientId || null,
-          doctorId: user.doctorId || null
-        }
+        user: serializeUser(user)
       });
     }
 
     // Otherwise, create a new user account seamlessly using their external website profile
-    const regRole = role === 'doctor' ? 'doctor' : 'patient';
+    const allowedRoles = ['patient', 'doctor', 'staff'];
+    const regRole = allowedRoles.includes(role) ? role : 'patient';
     const userId = `u-${Date.now()}`;
     const generatedUsername = emailLower.split('@')[0];
+    const nowIso = new Date().toISOString();
+    const today = nowIso.split('T')[0];
 
-    let patientId = null;
-    let doctorId = null;
+    let patientId: string | null = null;
+    let doctorId: string | null = null;
+    let staffId: string | null = null;
     let createdPatient: any = null;
     let createdDoctor: any = null;
+    let createdStaff: any = null;
     let formattedName = name.trim();
 
     if (regRole === 'patient') {
@@ -391,7 +758,7 @@ async function startServer() {
         allergies: [],
         medicalHistory: [
           {
-            date: new Date().toISOString().split('T')[0],
+            date: today,
             condition: `Authorized with ${provider}`,
             doctor: 'System Gatekeeper',
             notes: `Seamlessly registered via ${provider} OAuth federation with email ${emailLower}.`,
@@ -401,7 +768,7 @@ async function startServer() {
         prescriptions: []
       };
       db.patients.push(createdPatient);
-    } else {
+    } else if (regRole === 'doctor') {
       const doctorIdVal = `d-${Date.now()}`;
       doctorId = doctorIdVal;
       formattedName = formattedName.startsWith('Dr.') ? formattedName : `Dr. ${formattedName}`;
@@ -415,6 +782,22 @@ async function startServer() {
         slots: ['10:00 AM', '11:00 AM', '02:00 PM', '04:00 PM']
       };
       db.doctors.push(createdDoctor);
+    } else {
+      const staffIdVal = `s-${Date.now()}`;
+      staffId = staffIdVal;
+      createdStaff = {
+        id: staffIdVal,
+        name: formattedName,
+        email: emailLower,
+        phone: 'Not provided',
+        department: 'General Medicine',
+        designation: 'Clinical Support Staff',
+        shift: 'Morning',
+        employeeId: `EMP-${Math.floor(100 + Math.random() * 900)}`,
+        joinedAt: nowIso,
+        status: 'Active'
+      };
+      db.staff_members.push(createdStaff);
     }
 
     const newUser = {
@@ -424,9 +807,14 @@ async function startServer() {
       passwordHash: `$2b$10$simulated_oauth_${provider}`,
       role: regRole,
       name: formattedName,
-      title: regRole === 'doctor' ? 'General Practice Specialist' : 'Patient',
+      title: regRole === 'doctor' ? 'General Practice Specialist' : regRole === 'staff' ? 'Clinical Support Staff' : 'Patient',
       patientId,
-      doctorId
+      doctorId,
+      staffId,
+      avatarUrl: null,
+      joinedAt: nowIso,
+      lastActiveAt: nowIso,
+      activeDays: [today]
     };
 
     db.users.push(newUser);
@@ -438,17 +826,10 @@ async function startServer() {
     res.json({
       success: true,
       token,
-      user: {
-        id: userId,
-        username: generatedUsername,
-        role: regRole,
-        name: formattedName,
-        title: newUser.title,
-        patientId,
-        doctorId
-      },
+      user: serializeUser(newUser),
       patient: createdPatient,
-      doctor: createdDoctor
+      doctor: createdDoctor,
+      staffMember: createdStaff
     });
   });
 
@@ -988,6 +1369,12 @@ Include clinical metrics, analytical insights, and operational jargon. Keep advi
       if (cleanQuery.startsWith('select')) {
         let tableName = '';
         if (cleanQuery.includes('from users')) tableName = 'users';
+        else if (cleanQuery.includes('from staff_members')) tableName = 'staff_members';
+        else if (cleanQuery.includes('from department_registrations')) tableName = 'department_registrations';
+        else if (cleanQuery.includes('from daily_activities')) tableName = 'daily_activities';
+        else if (cleanQuery.includes('from admissions')) tableName = 'admissions';
+        else if (cleanQuery.includes('from resignations')) tableName = 'resignations';
+        else if (cleanQuery.includes('from financial_entries')) tableName = 'financial_entries';
         else if (cleanQuery.includes('from patients')) tableName = 'patients';
         else if (cleanQuery.includes('from doctors')) tableName = 'doctors';
         else if (cleanQuery.includes('from appointments')) tableName = 'appointments';
@@ -998,11 +1385,21 @@ Include clinical metrics, analytical insights, and operational jargon. Keep advi
         if (!tableName) {
           return res.json({
             success: false,
-            error: `Table not found. Supported tables: 'users', 'patients', 'doctors', 'appointments', 'departments', 'resources', 'audit_logs'`
+            error: `Table not found. Supported tables: 'users', 'patients', 'doctors', 'staff_members', 'appointments', 'departments', 'resources', 'department_registrations', 'daily_activities', 'admissions', 'resignations', 'financial_entries', 'audit_logs'`
           });
         }
 
-        let results = [...db[tableName]];
+        const rawRows = Array.isArray(db[tableName]) ? db[tableName] : [];
+        let results =
+          tableName === 'users'
+            ? rawRows.map((u: any) => {
+                const safe = serializeUser(u);
+                return {
+                  ...safe,
+                  avatarUrl: safe.avatarUrl ? '[Photo Saved]' : 'None'
+                };
+              })
+            : [...rawRows];
 
         // Handle simple where clauses like WHERE status = 'pending' or WHERE department = 'cardiology'
         const whereIndex = cleanQuery.indexOf('where');
@@ -1011,17 +1408,18 @@ Include clinical metrics, analytical insights, and operational jargon. Keep advi
           const parts = whereClause.split('=');
           if (parts.length === 2) {
             const field = parts[0].trim();
-            let val = parts[1].trim().replace(/['"]/g, '');
+            const val = parts[1].trim().replace(/['"]/g, '');
             
             results = results.filter((item: any) => {
-              const itemVal = String(item[field] || '').toLowerCase();
+              const matchingKey = Object.keys(item).find((k) => k.toLowerCase() === field.toLowerCase()) || field;
+              const itemVal = String(item[matchingKey] || '').toLowerCase();
               return itemVal === val.toLowerCase();
             });
           }
         }
 
-        // Limit results to 20 for safety in preview
-        results = results.slice(0, 20);
+        // Limit results to 50 for safety in preview
+        results = results.slice(0, 50);
 
         return res.json({
           success: true,
@@ -1237,6 +1635,314 @@ Include clinical metrics, analytical insights, and operational jargon. Keep advi
     writeDB(db);
 
     res.json({ success: true, activity });
+  });
+
+  // --- Users Profile, Photo & Visit Tracking Endpoints ---
+  app.get('/api/users', (req, res) => {
+    const db = readDB();
+    res.json(db.users.map(serializeUser));
+  });
+
+  app.post('/api/users/:id/visit', (req, res) => {
+    const db = readDB();
+    const user = db.users.find((u: any) => u.id === req.params.id);
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'User not found.' });
+    }
+    touchUserVisit(user);
+    writeDB(db);
+    res.json({ success: true, user: serializeUser(user) });
+  });
+
+  app.post('/api/users/:id/profile', (req, res) => {
+    const db = readDB();
+    const user = db.users.find((u: any) => u.id === req.params.id);
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'User not found.' });
+    }
+
+    const {
+      name,
+      email,
+      phone,
+      title,
+      department,
+      specialization,
+      avatarUrl,
+      removeAvatar,
+      patientDetails,
+      doctorDetails,
+      staffDetails
+    } = req.body || {};
+
+    if (typeof name === 'string' && name.trim()) user.name = name.trim();
+    if (typeof email === 'string' && email.trim()) user.email = email.trim().toLowerCase();
+    if (typeof phone === 'string') user.phone = phone.trim();
+    if (typeof title === 'string' && title.trim()) user.title = title.trim();
+    if (typeof department === 'string') user.department = department.trim();
+    if (typeof specialization === 'string') user.specialization = specialization.trim();
+
+    if (removeAvatar === true) {
+      user.avatarUrl = null;
+    } else if (avatarUrl !== undefined && avatarUrl !== null) {
+      if (!isValidAvatarDataUrl(avatarUrl)) {
+        return res.status(400).json({ success: false, message: 'Invalid image format or file too large.' });
+      }
+      user.avatarUrl = avatarUrl;
+    }
+
+    let updatedPatient: any = null;
+    let updatedDoctor: any = null;
+    let updatedStaff: any = null;
+
+    if (patientDetails && user.patientId) {
+      const p = db.patients.find((item: any) => item.id === user.patientId);
+      if (p) {
+        if (typeof name === 'string' && name.trim()) p.name = name.trim();
+        if (typeof email === 'string' && email.trim()) p.email = email.trim().toLowerCase();
+        if (typeof phone === 'string' && phone.trim()) p.phone = phone.trim();
+        const ageNum = Number(patientDetails.age);
+        if (Number.isFinite(ageNum) && ageNum > 0 && ageNum < 130) p.age = Math.round(ageNum);
+        if (typeof patientDetails.gender === 'string' && patientDetails.gender.trim()) p.gender = patientDetails.gender.trim();
+        if (typeof patientDetails.bloodType === 'string' && patientDetails.bloodType.trim()) p.bloodType = patientDetails.bloodType.trim();
+        if (Array.isArray(patientDetails.allergies)) {
+          p.allergies = patientDetails.allergies.map((a: any) => String(a).trim()).filter(Boolean);
+        }
+        updatedPatient = p;
+      }
+    }
+
+    if (doctorDetails && user.doctorId) {
+      const d = db.doctors.find((item: any) => item.id === user.doctorId);
+      if (d) {
+        if (typeof name === 'string' && name.trim()) d.name = name.trim();
+        if (typeof email === 'string' && email.trim()) d.email = email.trim().toLowerCase();
+        if (typeof department === 'string' && department.trim()) d.department = department.trim();
+        if (typeof specialization === 'string' && specialization.trim()) d.specialization = specialization.trim();
+        if (Array.isArray(doctorDetails.availability) && doctorDetails.availability.length > 0) {
+          d.availability = doctorDetails.availability.map((v: any) => String(v));
+        }
+        updatedDoctor = d;
+      }
+    }
+
+    if (staffDetails && user.staffId) {
+      const s = db.staff_members.find((item: any) => item.id === user.staffId);
+      if (s) {
+        if (typeof name === 'string' && name.trim()) s.name = name.trim();
+        if (typeof email === 'string' && email.trim()) s.email = email.trim().toLowerCase();
+        if (typeof phone === 'string' && phone.trim()) s.phone = phone.trim();
+        if (typeof department === 'string' && department.trim()) s.department = department.trim();
+        if (typeof staffDetails.designation === 'string' && staffDetails.designation.trim()) s.designation = staffDetails.designation.trim();
+        if (['Morning', 'Afternoon', 'Night', 'Rotating'].includes(staffDetails.shift)) s.shift = staffDetails.shift;
+        if (typeof staffDetails.employeeId === 'string' && staffDetails.employeeId.trim()) s.employeeId = staffDetails.employeeId.trim();
+        updatedStaff = s;
+      }
+    }
+
+    touchUserVisit(user);
+    addAuditLog(db, user.name, 'USER_PROFILE_UPDATED', `Updated profile details${removeAvatar ? ' (removed photo)' : avatarUrl ? ' (uploaded photo)' : ''}.`, 'Success', req.ip);
+    writeDB(db);
+
+    res.json({
+      success: true,
+      user: serializeUser(user),
+      patient: updatedPatient,
+      doctor: updatedDoctor,
+      staffMember: updatedStaff
+    });
+  });
+
+  // --- Staff Members & Role Registration Endpoints ---
+  app.get('/api/staff', (req, res) => {
+    const db = readDB();
+    res.json(db.staff_members);
+  });
+
+  app.post('/api/staff', (req, res) => {
+    const { name, email, phone, department, designation, shift, employeeId } = req.body || {};
+    if (!name || !String(name).trim() || !email || !String(email).trim()) {
+      return res.status(400).json({ success: false, message: 'Name and email are required.' });
+    }
+    const db = readDB();
+    const staffMember = {
+      id: `s-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+      name: String(name).trim(),
+      email: String(email).trim().toLowerCase(),
+      phone: String(phone || '').trim() || 'Not provided',
+      department: String(department || 'General Medicine').trim(),
+      designation: String(designation || 'Clinical Support Staff').trim(),
+      shift: ['Morning', 'Afternoon', 'Night', 'Rotating'].includes(shift) ? shift : 'Morning',
+      employeeId: String(employeeId || `EMP-${Math.floor(100 + Math.random() * 900)}`).trim(),
+      joinedAt: new Date().toISOString(),
+      status: 'Active'
+    };
+    db.staff_members.unshift(staffMember);
+    addAuditLog(db, staffMember.name, 'STAFF_REGISTERED', `Registered staff member in [${staffMember.department}] as ${staffMember.designation}.`, 'Success', req.ip);
+    writeDB(db);
+    res.json({ success: true, staffMember });
+  });
+
+  app.post('/api/patients/register', (req, res) => {
+    const { name, email, phone, age, gender, bloodType, allergies } = req.body || {};
+    if (!name || !String(name).trim() || !email || !String(email).trim()) {
+      return res.status(400).json({ success: false, message: 'Name and email are required.' });
+    }
+    const db = readDB();
+    const patient = {
+      id: `p-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+      name: String(name).trim(),
+      email: String(email).trim().toLowerCase(),
+      phone: String(phone || '').trim() || 'Not provided',
+      age: Number.isFinite(Number(age)) && Number(age) > 0 && Number(age) < 130 ? Math.round(Number(age)) : 30,
+      gender: String(gender || 'Other').trim(),
+      bloodType: String(bloodType || 'O+').trim(),
+      allergies: Array.isArray(allergies)
+        ? allergies.map((a: any) => String(a).trim()).filter(Boolean)
+        : typeof allergies === 'string'
+          ? allergies.split(',').map((a: string) => a.trim()).filter(Boolean)
+          : [],
+      medicalHistory: [
+        {
+          date: todayDateKey(),
+          condition: 'Profile Registration',
+          doctor: 'System Intake',
+          notes: 'Registered via CareFlow Profile Registry.',
+          status: 'Active'
+        }
+      ],
+      prescriptions: []
+    };
+    db.patients.unshift(patient);
+    addAuditLog(db, patient.name, 'PATIENT_REGISTERED', `Registered new patient profile (${patient.bloodType}).`, 'Success', req.ip);
+    writeDB(db);
+    res.json({ success: true, patient });
+  });
+
+  app.post('/api/doctors/register', (req, res) => {
+    const { name, email, department, specialization, availability } = req.body || {};
+    if (!name || !String(name).trim() || !email || !String(email).trim()) {
+      return res.status(400).json({ success: false, message: 'Name and email are required.' });
+    }
+    const db = readDB();
+    const rawName = String(name).trim();
+    const doctor = {
+      id: `d-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+      name: rawName.startsWith('Dr.') ? rawName : `Dr. ${rawName}`,
+      department: String(department || 'General Medicine').trim(),
+      specialization: String(specialization || 'General Practice').trim(),
+      email: String(email).trim().toLowerCase(),
+      availability: Array.isArray(availability) && availability.length > 0 ? availability : ['Monday', 'Wednesday', 'Friday'],
+      slots: ['09:00 AM', '10:00 AM', '11:00 AM', '02:00 PM', '03:00 PM']
+    };
+    db.doctors.unshift(doctor);
+    addAuditLog(db, doctor.name, 'DOCTOR_REGISTERED', `Registered doctor in [${doctor.department}] (${doctor.specialization}).`, 'Success', req.ip);
+    writeDB(db);
+    res.json({ success: true, doctor });
+  });
+
+  // --- Director Dashboard: Admissions, Resignations & Financials ---
+  app.get('/api/director/overview', (req, res) => {
+    const db = readDB();
+    res.json({
+      admissions: db.admissions,
+      resignations: db.resignations,
+      financialEntries: db.financial_entries,
+      staffMembers: db.staff_members
+    });
+  });
+
+  app.post('/api/director/admissions', (req, res) => {
+    const { patientName, patientId, department, room, admittedDate, reason, attendingDoctor } = req.body || {};
+    if (!patientName || !String(patientName).trim() || !department || !String(department).trim()) {
+      return res.status(400).json({ success: false, message: 'Patient name and department are required.' });
+    }
+    const db = readDB();
+    const admission = {
+      id: `adm-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+      patientId: patientId ? String(patientId) : undefined,
+      patientName: String(patientName).trim(),
+      department: String(department).trim(),
+      room: String(room || 'TBD').trim(),
+      admittedDate: String(admittedDate || todayDateKey()),
+      status: 'Admitted',
+      reason: String(reason || 'Inpatient care').trim(),
+      attendingDoctor: String(attendingDoctor || '').trim() || undefined
+    };
+    db.admissions.unshift(admission);
+    addAuditLog(db, 'Director', 'PATIENT_ADMITTED', `Admitted ${admission.patientName} to [${admission.department}] Room ${admission.room}.`, 'Success', req.ip);
+    writeDB(db);
+    res.json({ success: true, admission });
+  });
+
+  app.patch('/api/director/admissions/:id', (req, res) => {
+    const db = readDB();
+    const admission = db.admissions.find((a: any) => a.id === req.params.id);
+    if (!admission) {
+      return res.status(404).json({ success: false, message: 'Admission record not found.' });
+    }
+    const nextStatus = req.body?.status === 'Discharged' ? 'Discharged' : 'Admitted';
+    admission.status = nextStatus;
+    admission.dischargedDate = nextStatus === 'Discharged' ? todayDateKey() : undefined;
+    addAuditLog(db, 'Director', 'ADMISSION_STATUS', `Updated ${admission.patientName} status to ${nextStatus}.`, 'Success', req.ip);
+    writeDB(db);
+    res.json({ success: true, admission });
+  });
+
+  app.post('/api/director/resignations', (req, res) => {
+    const { personName, role, department, resignationDate, reason, status } = req.body || {};
+    if (!personName || !String(personName).trim() || !department || !String(department).trim()) {
+      return res.status(400).json({ success: false, message: 'Name and department are required.' });
+    }
+    const db = readDB();
+    const record = {
+      id: `res-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+      personName: String(personName).trim(),
+      role: ['Doctor', 'Staff', 'Other'].includes(role) ? role : 'Staff',
+      department: String(department).trim(),
+      resignationDate: String(resignationDate || todayDateKey()),
+      reason: String(reason || 'Personal reasons').trim(),
+      status: status === 'Notice Period' ? 'Notice Period' : 'Resigned'
+    };
+    db.resignations.unshift(record);
+    addAuditLog(db, 'Director', 'PERSONNEL_RESIGNATION', `Recorded ${record.status.toLowerCase()} for ${record.personName} (${record.role}, ${record.department}).`, 'Warning', req.ip);
+    writeDB(db);
+    res.json({ success: true, resignation: record });
+  });
+
+  app.post('/api/director/financials', (req, res) => {
+    const { date, type, category, department, description, amount, status } = req.body || {};
+    const numAmount = Number(amount);
+    if (!description || !String(description).trim() || !Number.isFinite(numAmount) || numAmount <= 0) {
+      return res.status(400).json({ success: false, message: 'Description and a positive amount are required.' });
+    }
+    const db = readDB();
+    const entry = {
+      id: `fin-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+      date: String(date || todayDateKey()),
+      type: type === 'Expense' ? 'Expense' : 'Revenue',
+      category: String(category || (type === 'Expense' ? 'Operating Expense' : 'Patient Billing')).trim(),
+      department: String(department || 'Hospital-Wide').trim(),
+      description: String(description).trim(),
+      amount: Math.round(numAmount * 100) / 100,
+      status: status === 'Pending' ? 'Pending' : 'Cleared'
+    };
+    db.financial_entries.unshift(entry);
+    addAuditLog(db, 'Director', 'FINANCIAL_ENTRY', `Recorded ${entry.type} of $${entry.amount.toLocaleString()} (${entry.category}).`, 'Success', req.ip);
+    writeDB(db);
+    res.json({ success: true, entry });
+  });
+
+  app.delete('/api/director/financials/:id', (req, res) => {
+    const db = readDB();
+    const idx = db.financial_entries.findIndex((f: any) => f.id === req.params.id);
+    if (idx === -1) {
+      return res.status(404).json({ success: false, message: 'Financial entry not found.' });
+    }
+    const [removed] = db.financial_entries.splice(idx, 1);
+    addAuditLog(db, 'Director', 'FINANCIAL_ENTRY_REMOVED', `Removed ${removed.type} entry: ${removed.description}.`, 'Success', req.ip);
+    writeDB(db);
+    res.json({ success: true, id: req.params.id });
   });
 
   // --- Vite dev server integration or static file rendering ---

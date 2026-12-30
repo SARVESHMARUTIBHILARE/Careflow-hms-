@@ -14,6 +14,8 @@ interface HospitalDirectoryProps {
   currentUserId: string;
   onSelectPatient?: (id: string) => void;
   onSelectDoctor?: (name: string, department: string) => void;
+  canImpersonate?: boolean;
+  canViewPatientDetails?: boolean;
 }
 
 export default function HospitalDirectory({
@@ -23,6 +25,8 @@ export default function HospitalDirectory({
   currentUserId,
   onSelectPatient,
   onSelectDoctor,
+  canImpersonate = false,
+  canViewPatientDetails = true,
 }: HospitalDirectoryProps) {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterType, setFilterType] = useState<'all' | 'doctors' | 'patients'>('all');
@@ -61,24 +65,27 @@ export default function HospitalDirectory({
       subText: d.specialization,
       extraInfo: { label: 'Availability', value: d.availability.join(', ') }
     })),
-    ...patients.map(p => ({
-      id: p.id,
-      name: p.name,
-      role: 'patient' as const,
-      email: p.email,
-      phone: p.phone,
-      username: getPatientUsername(p),
-      badgeText: `Blood Type: ${p.bloodType}`,
-      subText: `Age: ${p.age} • ${p.gender}`,
-      extraInfo: { label: 'Primary Allergy', value: p.allergies?.[0] || 'None' }
-    }))
+    ...(canViewPatientDetails
+      ? patients.map(p => ({
+          id: p.id,
+          name: p.name,
+          role: 'patient' as const,
+          email: p.email,
+          phone: p.phone,
+          username: getPatientUsername(p),
+          badgeText: `Blood Type: ${p.bloodType}`,
+          subText: `Age: ${p.age} • ${p.gender}`,
+          extraInfo: { label: 'Primary Allergy', value: p.allergies?.[0] || 'None' }
+        }))
+      : [])
   ];
 
   // Apply Search Filtering
+  const effectiveFilter = !canViewPatientDetails && filterType === 'patients' ? 'all' : filterType;
   const filteredList = combinedList.filter(item => {
     // Filter Type
-    if (filterType === 'doctors' && item.role !== 'doctor') return false;
-    if (filterType === 'patients' && item.role !== 'patient') return false;
+    if (effectiveFilter === 'doctors' && item.role !== 'doctor') return false;
+    if (effectiveFilter === 'patients' && item.role !== 'patient') return false;
 
     // Search Term
     const term = searchTerm.toLowerCase();
@@ -184,12 +191,20 @@ export default function HospitalDirectory({
               <Users className="h-5 w-5" />
             </div>
             <h2 className="text-lg font-black text-slate-900 tracking-tight">
-              Hospital Doctors & Patients Registry
+              {canViewPatientDetails ? 'Hospital Doctors & Patients Registry' : 'Hospital Doctors Directory'}
             </h2>
           </div>
           <p className="text-xs text-slate-500 font-medium mt-1">
-            Browse through all <span className="text-indigo-600 font-bold">{doctors.length} Doctors</span> and{' '}
-            <span className="text-indigo-600 font-bold">{patients.length} Patients</span> loaded in our secure relational sandboxed directory.
+            {canViewPatientDetails ? (
+              <>
+                Browse through all <span className="text-indigo-600 font-bold">{doctors.length} Doctors</span> and{' '}
+                <span className="text-indigo-600 font-bold">{patients.length} Patients</span> loaded in our secure relational sandboxed directory.
+              </>
+            ) : (
+              <>
+                Browse all <span className="text-indigo-600 font-bold">{doctors.length} Doctors</span> on duty. Individual patient records are private and visible only to doctors, staff, and administrators.
+              </>
+            )}
           </p>
         </div>
 
@@ -205,7 +220,7 @@ export default function HospitalDirectory({
           </div>
           <div className="border-l border-slate-200 pl-4">
             <span className="text-slate-400 block font-bold uppercase tracking-wider text-[9px]">Total Records</span>
-            <span className="text-indigo-600 font-black text-sm">{doctors.length + patients.length}</span>
+            <span className="text-indigo-600 font-black text-sm">{canViewPatientDetails ? doctors.length + patients.length : doctors.length}</span>
           </div>
         </div>
       </div>
@@ -233,16 +248,18 @@ export default function HospitalDirectory({
           >
             Doctors <span className="bg-slate-100 text-slate-700 text-[10px] px-1.5 py-0.2 rounded-full font-extrabold">{doctors.length}</span>
           </button>
-          <button
-            onClick={() => handleFilterChange('patients')}
-            className={`text-xs px-3.5 py-1.5 rounded-md font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
-              filterType === 'patients'
-                ? 'bg-indigo-600 text-white shadow-sm'
-                : 'text-slate-500 hover:text-slate-800'
-            }`}
-          >
-            Patients <span className="bg-slate-100 text-slate-700 text-[10px] px-1.5 py-0.2 rounded-full font-extrabold">{patients.length}</span>
-          </button>
+          {canViewPatientDetails && (
+            <button
+              onClick={() => handleFilterChange('patients')}
+              className={`text-xs px-3.5 py-1.5 rounded-md font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                filterType === 'patients'
+                  ? 'bg-indigo-600 text-white shadow-sm'
+                  : 'text-slate-500 hover:text-slate-800'
+              }`}
+            >
+              Patients <span className="bg-slate-100 text-slate-700 text-[10px] px-1.5 py-0.2 rounded-full font-extrabold">{patients.length}</span>
+            </button>
+          )}
         </div>
 
         {/* Live Search & Export */}
@@ -342,12 +359,14 @@ export default function HospitalDirectory({
                       <Clock className="h-3.5 w-3.5" /> View Roster
                     </button>
                   )}
-                  <button
-                    onClick={() => onImpersonate(item.role, item.id)}
-                    className="w-full md:w-auto bg-slate-100 hover:bg-indigo-600 text-slate-700 hover:text-white px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 border border-slate-200 hover:border-indigo-600 shadow-sm"
-                  >
-                    <UserCheck className="h-3.5 w-3.5" /> Impersonate
-                  </button>
+                  {canImpersonate && (
+                    <button
+                      onClick={() => onImpersonate(item.role, item.id)}
+                      className="w-full md:w-auto bg-slate-100 hover:bg-indigo-600 text-slate-700 hover:text-white px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 border border-slate-200 hover:border-indigo-600 shadow-sm"
+                    >
+                      <UserCheck className="h-3.5 w-3.5" /> Impersonate
+                    </button>
+                  )}
                 </div>
               </div>
             );

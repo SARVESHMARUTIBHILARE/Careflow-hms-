@@ -3,22 +3,15 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { 
   Shield, Lock, Mail, ChevronRight, CheckCircle, AlertCircle, Info, Eye, EyeOff, 
-  User, UserPlus, LogIn, Sparkles
+  User, UserPlus, LogIn, Sparkles, Upload
 } from 'lucide-react';
-import { Doctor, Patient } from '../types';
+import { AppUser, Doctor, Patient, StaffMember } from '../types';
+import { getTodayIsoDate, readAndResizeProfileImage } from '../utils/profileImage';
 
-export interface AuthUser {
-  id: string;
-  username: string;
-  role: 'admin' | 'doctor' | 'patient';
-  name: string;
-  title: string;
-  patientId: string | null;
-  doctorId: string | null;
-}
+export type AuthUser = AppUser;
 
 interface LocalRegisteredAccount {
   user: AuthUser;
@@ -32,13 +25,14 @@ interface LoginScreenProps {
   patients: Patient[];
   onLoginSuccess: (
     user: AuthUser,
-    createdRecords?: { patient?: Patient | null; doctor?: Doctor | null }
+    createdRecords?: { patient?: Patient | null; doctor?: Doctor | null; staffMember?: StaffMember | null }
   ) => void;
 }
 
 const LOCAL_USERS_KEY = 'careflow_local_users';
 const LOCAL_PATIENTS_KEY = 'careflow_local_patients';
 const LOCAL_DOCTORS_KEY = 'careflow_local_doctors';
+const LOCAL_STAFF_KEY = 'careflow_local_staff';
 
 function readLocalList<T>(key: string): T[] {
   try {
@@ -99,13 +93,22 @@ export default function LoginScreen({ doctors, patients, onLoginSuccess }: Login
   const [errorMsg, setErrorMsg] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
   const [loading, setLoading] = useState(false);
-  const [activeRoleTab, setActiveRoleTab] = useState<'admin' | 'doctor' | 'patient'>('admin');
+  const [activeRoleTab, setActiveRoleTab] = useState<'admin' | 'director' | 'doctor' | 'staff' | 'patient'>('admin');
 
   // Sign Up Form States
   const [regName, setRegName] = useState('');
   const [regEmail, setRegEmail] = useState('');
-  const [regRole, setRegRole] = useState<'patient' | 'doctor'>('patient');
+  const [regPhone, setRegPhone] = useState('');
+  const [regRole, setRegRole] = useState<'patient' | 'doctor' | 'staff'>('patient');
   const [regPassword, setRegPassword] = useState('');
+  const [regDepartment, setRegDepartment] = useState('General Medicine');
+  const [regSpecialization, setRegSpecialization] = useState('');
+  const [regDesignation, setRegDesignation] = useState('');
+  const [regShift, setRegShift] = useState<StaffMember['shift']>('Morning');
+  const [regBloodType, setRegBloodType] = useState('O+');
+  const [regAge, setRegAge] = useState('30');
+  const [regAvatarUrl, setRegAvatarUrl] = useState<string | null>(null);
+  const regPhotoInputRef = useRef<HTMLInputElement | null>(null);
 
   // OAuth Simulation Modal State
   const [activeOAuthProvider, setActiveOAuthProvider] = useState<'Google' | 'Facebook' | 'Instagram' | null>(null);
@@ -170,17 +173,61 @@ export default function LoginScreen({ doctors, patients, onLoginSuccess }: Login
         }
       }
 
-      // 2. Check built-in admin account
+      // 2. Check built-in admin, director, and staff accounts
       if (!matchedUser && (input === 'admin' || input === 'admin@careflow.com' || input === 'admin@hospital.com')) {
         if (password === 'admin' || password === 'password123') {
           matchedUser = {
             id: 'u-admin',
             username: 'admin',
+            email: 'admin@careflow.com',
             role: 'admin',
             name: 'Dr. Arthur Vance',
             title: 'Chief Medical Officer & Administrator',
             patientId: null,
-            doctorId: null
+            doctorId: null,
+            staffId: null,
+            joinedAt: '2026-08-01T08:00:00.000Z',
+            activeDays: [getTodayIsoDate()]
+          };
+        }
+      }
+
+      if (!matchedUser && (input === 'director' || input === 'director@careflow.com')) {
+        if (password === 'director' || password === 'password123' || password === 'admin') {
+          matchedUser = {
+            id: 'u-director',
+            username: 'director',
+            email: 'director@careflow.com',
+            role: 'director',
+            name: 'Dr. Eleanor Shaw',
+            title: 'Hospital Director & Executive Officer',
+            department: 'Executive Administration',
+            phone: '+1 (555) 900-0100',
+            patientId: null,
+            doctorId: null,
+            staffId: null,
+            joinedAt: '2026-08-15T08:00:00.000Z',
+            activeDays: [getTodayIsoDate()]
+          };
+        }
+      }
+
+      if (!matchedUser && (input === 'staff' || input === 'staff@careflow.com')) {
+        if (password === 'staff' || password === 'password123' || password === 'admin') {
+          matchedUser = {
+            id: 'u-staff',
+            username: 'staff',
+            email: 'staff@careflow.com',
+            role: 'staff',
+            name: 'Priya Nair',
+            title: 'Charge Nurse & Ward Coordinator',
+            department: 'Emergency',
+            phone: '+1 (555) 234-8891',
+            patientId: null,
+            doctorId: null,
+            staffId: 's-201',
+            joinedAt: '2026-09-12T08:00:00.000Z',
+            activeDays: [getTodayIsoDate()]
           };
         }
       }
@@ -273,15 +320,27 @@ export default function LoginScreen({ doctors, patients, onLoginSuccess }: Login
       const { response, data } = await postAuthJson('/api/auth/register', {
         name: cleanName,
         email: cleanEmail,
+        phone: regPhone.trim(),
         role: regRole,
         password: regPassword,
-        provider: 'Email ID'
+        provider: 'Email ID',
+        age: Number(regAge) || 30,
+        bloodType: regBloodType,
+        department: regDepartment,
+        specialization: regSpecialization.trim() || 'General Practice',
+        designation: regDesignation.trim() || 'Clinical Support Staff',
+        shift: regShift,
+        avatarUrl: regAvatarUrl
       });
 
       if (response.ok && data.success) {
         setSuccessMsg(`Welcome, ${data.user.name}! Your account has been registered successfully.`);
         setTimeout(() => {
-          onLoginSuccess(data.user, { patient: data.patient || null, doctor: data.doctor || null });
+          onLoginSuccess(data.user, {
+            patient: data.patient || null,
+            doctor: data.doctor || null,
+            staffMember: data.staffMember || null
+          });
         }, 600);
       } else {
         setErrorMsg(data.message || 'Registration failed. This email ID might be in use.');
@@ -307,8 +366,12 @@ export default function LoginScreen({ doctors, patients, onLoginSuccess }: Login
       let formattedName = cleanName;
       let createdPatient: Patient | null = null;
       let createdDoctor: Doctor | null = null;
+      let createdStaff: StaffMember | null = null;
       let patientId: string | null = null;
       let doctorId: string | null = null;
+      let staffId: string | null = null;
+      const nowIso = new Date().toISOString();
+      const today = getTodayIsoDate();
 
       if (regRole === 'patient') {
         patientId = `p-local-${timestamp}`;
@@ -316,14 +379,14 @@ export default function LoginScreen({ doctors, patients, onLoginSuccess }: Login
           id: patientId,
           name: formattedName,
           email: cleanEmail,
-          phone: 'Not provided',
-          age: 30,
+          phone: regPhone.trim() || 'Not provided',
+          age: Number(regAge) || 30,
           gender: 'Other',
-          bloodType: 'O+',
+          bloodType: regBloodType || 'O+',
           allergies: [],
           medicalHistory: [
             {
-              date: new Date().toISOString().split('T')[0],
+              date: today,
               condition: 'CareFlow Online Registration',
               doctor: 'System Intake',
               notes: 'Signed up via Email ID. Initial profile created.',
@@ -334,30 +397,60 @@ export default function LoginScreen({ doctors, patients, onLoginSuccess }: Login
         };
         const existingPatients = readLocalList<Patient>(LOCAL_PATIENTS_KEY);
         writeLocalList(LOCAL_PATIENTS_KEY, [createdPatient, ...existingPatients]);
-      } else {
+      } else if (regRole === 'doctor') {
         doctorId = `d-local-${timestamp}`;
         formattedName = formattedName.startsWith('Dr.') ? formattedName : `Dr. ${formattedName}`;
         createdDoctor = {
           id: doctorId,
           name: formattedName,
-          department: 'General Medicine',
-          specialization: 'General Practice',
+          department: regDepartment || 'General Medicine',
+          specialization: regSpecialization.trim() || 'General Practice',
           email: cleanEmail,
           availability: ['Monday', 'Wednesday', 'Friday'],
           slots: ['09:00 AM', '10:00 AM', '11:00 AM', '02:00 PM', '03:00 PM']
         };
         const existingDoctors = readLocalList<Doctor>(LOCAL_DOCTORS_KEY);
         writeLocalList(LOCAL_DOCTORS_KEY, [createdDoctor, ...existingDoctors]);
+      } else {
+        staffId = `s-local-${timestamp}`;
+        createdStaff = {
+          id: staffId,
+          name: formattedName,
+          email: cleanEmail,
+          phone: regPhone.trim() || 'Not provided',
+          department: regDepartment || 'General Medicine',
+          designation: regDesignation.trim() || 'Clinical Support Staff',
+          shift: regShift,
+          employeeId: `EMP-${Math.floor(100 + Math.random() * 900)}`,
+          joinedAt: nowIso,
+          status: 'Active'
+        };
+        const existingStaff = readLocalList<StaffMember>(LOCAL_STAFF_KEY);
+        writeLocalList(LOCAL_STAFF_KEY, [createdStaff, ...existingStaff]);
       }
 
       const newUser: AuthUser = {
         id: userId,
         username: generatedUsername,
+        email: cleanEmail,
         role: regRole,
         name: formattedName,
-        title: regRole === 'doctor' ? 'General Practice Specialist' : 'Patient',
+        title:
+          regRole === 'doctor'
+            ? regSpecialization.trim() || 'General Practice Specialist'
+            : regRole === 'staff'
+            ? createdStaff?.designation || 'Clinical Support Staff'
+            : 'Patient',
+        phone: regPhone.trim(),
+        department: regRole === 'patient' ? '' : regDepartment,
+        specialization: regRole === 'doctor' ? regSpecialization.trim() || 'General Practice' : '',
         patientId,
-        doctorId
+        doctorId,
+        staffId,
+        avatarUrl: regAvatarUrl,
+        joinedAt: nowIso,
+        lastActiveAt: nowIso,
+        activeDays: [today]
       };
 
       const passwordDigest = await digestPassword(regPassword, userId);
@@ -368,7 +461,7 @@ export default function LoginScreen({ doctors, patients, onLoginSuccess }: Login
 
       setSuccessMsg(`Welcome, ${newUser.name}! Your account has been created and authenticated.`);
       setTimeout(() => {
-        onLoginSuccess(newUser, { patient: createdPatient, doctor: createdDoctor });
+        onLoginSuccess(newUser, { patient: createdPatient, doctor: createdDoctor, staffMember: createdStaff });
       }, 600);
     } finally {
       setLoading(false);
@@ -517,9 +610,9 @@ export default function LoginScreen({ doctors, patients, onLoginSuccess }: Login
     }
   };
 
-  const handleQuickFill = (email: string, role: 'admin' | 'doctor' | 'patient') => {
+  const handleQuickFill = (email: string, role: 'admin' | 'director' | 'doctor' | 'staff' | 'patient') => {
     setUsernameOrEmail(email);
-    setPassword(role === 'admin' ? 'admin' : 'password123');
+    setPassword(role === 'admin' ? 'admin' : role === 'director' ? 'director' : role === 'staff' ? 'staff' : 'password123');
     setActiveRoleTab(role);
     setErrorMsg('');
     setSuccessMsg('');
@@ -780,30 +873,158 @@ export default function LoginScreen({ doctors, patients, onLoginSuccess }: Login
 
                     <div className="space-y-1">
                       <label className="text-xs text-slate-400 font-bold uppercase tracking-wider block">System Role</label>
-                      <div className="grid grid-cols-2 gap-2 bg-slate-900 p-1 rounded-xl border border-slate-800">
-                        <button
-                          type="button"
-                          onClick={() => setRegRole('patient')}
-                          className={`py-1.5 px-2 rounded-lg text-xs font-extrabold transition flex items-center justify-center gap-1.5 ${
-                            regRole === 'patient' 
-                              ? 'bg-indigo-600 text-white' 
-                              : 'text-slate-400 hover:text-slate-200'
-                          }`}
-                        >
-                          Patient
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setRegRole('doctor')}
-                          className={`py-1.5 px-2 rounded-lg text-xs font-extrabold transition flex items-center justify-center gap-1.5 ${
-                            regRole === 'doctor' 
-                              ? 'bg-indigo-600 text-white' 
-                              : 'text-slate-400 hover:text-slate-200'
-                          }`}
-                        >
-                          Medical Staff
-                        </button>
+                      <div className="grid grid-cols-3 gap-1.5 bg-slate-900 p-1 rounded-xl border border-slate-800">
+                        {([
+                          ['patient', 'Patient'],
+                          ['doctor', 'Doctor'],
+                          ['staff', 'Staff']
+                        ] as const).map(([val, label]) => (
+                          <button
+                            key={val}
+                            type="button"
+                            onClick={() => setRegRole(val)}
+                            className={`py-1.5 px-2 rounded-lg text-xs font-extrabold transition flex items-center justify-center cursor-pointer ${
+                              regRole === val
+                                ? 'bg-indigo-600 text-white'
+                                : 'text-slate-400 hover:text-slate-200'
+                            }`}
+                          >
+                            {label}
+                          </button>
+                        ))}
                       </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2.5">
+                      <div className="space-y-1">
+                        <label className="text-[11px] text-slate-400 font-bold uppercase tracking-wider block">Phone</label>
+                        <input
+                          type="tel"
+                          value={regPhone}
+                          onChange={(e) => setRegPhone(e.target.value)}
+                          placeholder="+1 555-0100"
+                          className="w-full bg-slate-900 border border-slate-800 focus:border-indigo-500 rounded-xl py-2 px-3 text-xs text-white font-medium placeholder-slate-600 focus:outline-none"
+                        />
+                      </div>
+                      {regRole === 'patient' ? (
+                        <div className="grid grid-cols-2 gap-1.5">
+                          <div className="space-y-1">
+                            <label className="text-[11px] text-slate-400 font-bold uppercase tracking-wider block">Age</label>
+                            <input
+                              type="number"
+                              min="1"
+                              max="125"
+                              value={regAge}
+                              onChange={(e) => setRegAge(e.target.value)}
+                              className="w-full bg-slate-900 border border-slate-800 focus:border-indigo-500 rounded-xl py-2 px-2 text-xs text-white focus:outline-none"
+                            />
+                          </div>
+                          <div className="space-y-1">
+                            <label className="text-[11px] text-slate-400 font-bold uppercase tracking-wider block">Blood</label>
+                            <select
+                              value={regBloodType}
+                              onChange={(e) => setRegBloodType(e.target.value)}
+                              className="w-full bg-slate-900 border border-slate-800 focus:border-indigo-500 rounded-xl py-2 px-1.5 text-xs text-white focus:outline-none"
+                            >
+                              {['O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-'].map((bt) => (
+                                <option key={bt} value={bt}>{bt}</option>
+                              ))}
+                            </select>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="space-y-1">
+                          <label className="text-[11px] text-slate-400 font-bold uppercase tracking-wider block">Department</label>
+                          <select
+                            value={regDepartment}
+                            onChange={(e) => setRegDepartment(e.target.value)}
+                            className="w-full bg-slate-900 border border-slate-800 focus:border-indigo-500 rounded-xl py-2 px-2 text-xs text-white focus:outline-none"
+                          >
+                            {['General Medicine', 'Cardiology', 'Neurology', 'Emergency', 'Pediatrics', 'Orthopedics', 'Oncology'].map((d) => (
+                              <option key={d} value={d}>{d}</option>
+                            ))}
+                          </select>
+                        </div>
+                      )}
+                    </div>
+
+                    {regRole === 'doctor' && (
+                      <div className="space-y-1">
+                        <label className="text-[11px] text-slate-400 font-bold uppercase tracking-wider block">Specialization</label>
+                        <input
+                          type="text"
+                          value={regSpecialization}
+                          onChange={(e) => setRegSpecialization(e.target.value)}
+                          placeholder="Cardiologist, Pediatrician..."
+                          className="w-full bg-slate-900 border border-slate-800 focus:border-indigo-500 rounded-xl py-2 px-3 text-xs text-white placeholder-slate-600 focus:outline-none"
+                        />
+                      </div>
+                    )}
+
+                    {regRole === 'staff' && (
+                      <div className="grid grid-cols-2 gap-2.5">
+                        <div className="space-y-1">
+                          <label className="text-[11px] text-slate-400 font-bold uppercase tracking-wider block">Designation</label>
+                          <input
+                            type="text"
+                            value={regDesignation}
+                            onChange={(e) => setRegDesignation(e.target.value)}
+                            placeholder="Nurse, Lab Tech..."
+                            className="w-full bg-slate-900 border border-slate-800 focus:border-indigo-500 rounded-xl py-2 px-3 text-xs text-white placeholder-slate-600 focus:outline-none"
+                          />
+                        </div>
+                        <div className="space-y-1">
+                          <label className="text-[11px] text-slate-400 font-bold uppercase tracking-wider block">Shift</label>
+                          <select
+                            value={regShift}
+                            onChange={(e) => setRegShift(e.target.value as StaffMember['shift'])}
+                            className="w-full bg-slate-900 border border-slate-800 focus:border-indigo-500 rounded-xl py-2 px-2 text-xs text-white focus:outline-none"
+                          >
+                            {(['Morning', 'Afternoon', 'Night', 'Rotating'] as const).map((s) => (
+                              <option key={s} value={s}>{s}</option>
+                            ))}
+                          </select>
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="flex items-center gap-3 bg-slate-900/70 border border-slate-800 rounded-xl p-2.5">
+                      {regAvatarUrl ? (
+                        <img src={regAvatarUrl} alt="Preview" className="h-10 w-10 rounded-lg object-cover shrink-0 border border-slate-700" />
+                      ) : (
+                        <div className="h-10 w-10 rounded-lg bg-slate-800 text-slate-400 flex items-center justify-center shrink-0">
+                          <User className="h-5 w-5" />
+                        </div>
+                      )}
+                      <div className="flex-1 min-w-0">
+                        <span className="text-[11px] text-slate-300 font-bold block">Profile Photo (Optional)</span>
+                        <span className="text-[10px] text-slate-500 block">PNG, JPG, or WebP</span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => regPhotoInputRef.current?.click()}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-bold cursor-pointer shrink-0"
+                      >
+                        <Upload className="h-3.5 w-3.5" />
+                        {regAvatarUrl ? 'Change' : 'Upload'}
+                      </button>
+                      <input
+                        ref={regPhotoInputRef}
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp,image/gif"
+                        className="hidden"
+                        onChange={async (e) => {
+                          const file = e.target.files?.[0];
+                          if (!file) return;
+                          try {
+                            const url = await readAndResizeProfileImage(file, 256);
+                            setRegAvatarUrl(url);
+                            setErrorMsg('');
+                          } catch (err: any) {
+                            setErrorMsg(err?.message || 'Could not load image.');
+                          }
+                        }}
+                      />
                     </div>
 
                     <div className="space-y-1">
@@ -909,34 +1130,25 @@ export default function LoginScreen({ doctors, patients, onLoginSuccess }: Login
             <span className="text-[10px] text-slate-500 font-bold uppercase tracking-widest block">Quick Demo Evaluation Accounts</span>
             
             {/* Role Tabs */}
-            <div className="grid grid-cols-3 gap-1 bg-slate-900 p-1 rounded-lg border border-slate-800/60">
-              <button
-                type="button"
-                onClick={() => setActiveRoleTab('admin')}
-                className={`text-[10px] font-bold py-1 px-1.5 rounded transition uppercase tracking-wider cursor-pointer ${
-                  activeRoleTab === 'admin' ? 'bg-indigo-600 text-white' : 'text-slate-500 hover:text-slate-300'
-                }`}
-              >
-                Admin Portal
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveRoleTab('doctor')}
-                className={`text-[10px] font-bold py-1 px-1.5 rounded transition uppercase tracking-wider cursor-pointer ${
-                  activeRoleTab === 'doctor' ? 'bg-indigo-600 text-white' : 'text-slate-500 hover:text-slate-300'
-                }`}
-              >
-                Medical Staff
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveRoleTab('patient')}
-                className={`text-[10px] font-bold py-1 px-1.5 rounded transition uppercase tracking-wider cursor-pointer ${
-                  activeRoleTab === 'patient' ? 'bg-indigo-600 text-white' : 'text-slate-500 hover:text-slate-300'
-                }`}
-              >
-                Patient Portal
-              </button>
+            <div className="grid grid-cols-5 gap-1 bg-slate-900 p-1 rounded-lg border border-slate-800/60">
+              {([
+                ['admin', 'Admin'],
+                ['director', 'Director'],
+                ['doctor', 'Doctor'],
+                ['staff', 'Staff'],
+                ['patient', 'Patient']
+              ] as const).map(([key, label]) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => setActiveRoleTab(key)}
+                  className={`text-[10px] font-bold py-1 px-1 rounded transition uppercase tracking-wider cursor-pointer ${
+                    activeRoleTab === key ? 'bg-indigo-600 text-white' : 'text-slate-500 hover:text-slate-300'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
             </div>
 
             {/* Quick Fill suggestions based on active tab */}
@@ -948,10 +1160,42 @@ export default function LoginScreen({ doctors, patients, onLoginSuccess }: Login
                   className="w-full bg-slate-900 hover:bg-slate-850 border border-slate-800 text-slate-200 px-3 py-1.5 rounded-lg font-bold flex items-center justify-between transition group text-left cursor-pointer"
                 >
                   <div className="space-y-0.5">
-                    <div className="text-[9px] text-indigo-400 uppercase tracking-wider font-extrabold">Chief Administrator</div>
+                    <div className="text-[9px] text-indigo-400 uppercase tracking-wider font-extrabold">Chief Administrator (All Access)</div>
                     <div className="font-mono text-xs">admin@careflow.com</div>
                   </div>
-                  <span className="text-[9px] bg-indigo-950 text-indigo-400 font-extrabold px-2 py-0.5 rounded border border-indigo-900 group-hover:bg-indigo-600 group-hover:text-white transition">Quick Fill</span>
+                  <span className="text-[9px] bg-indigo-950 text-indigo-400 font-extrabold px-2 py-0.5 rounded border border-indigo-900 group-hover:bg-indigo-600 group-hover:text-white transition">Fill</span>
+                </button>
+              </div>
+            )}
+
+            {activeRoleTab === 'director' && (
+              <div className="bg-slate-900/40 p-2.5 rounded-xl border border-slate-800/40 text-xs space-y-2">
+                <button
+                  type="button"
+                  onClick={() => handleQuickFill('director@careflow.com', 'director')}
+                  className="w-full bg-slate-900 hover:bg-slate-850 border border-slate-800 text-slate-200 px-3 py-1.5 rounded-lg font-bold flex items-center justify-between transition group text-left cursor-pointer"
+                >
+                  <div className="space-y-0.5">
+                    <div className="text-[9px] text-amber-400 uppercase tracking-wider font-extrabold">Hospital Director (Admissions & Finance)</div>
+                    <div className="font-mono text-xs">director@careflow.com</div>
+                  </div>
+                  <span className="text-[9px] bg-indigo-950 text-indigo-400 font-extrabold px-2 py-0.5 rounded border border-indigo-900 group-hover:bg-indigo-600 group-hover:text-white transition">Fill</span>
+                </button>
+              </div>
+            )}
+
+            {activeRoleTab === 'staff' && (
+              <div className="bg-slate-900/40 p-2.5 rounded-xl border border-slate-800/40 text-xs space-y-2">
+                <button
+                  type="button"
+                  onClick={() => handleQuickFill('staff@careflow.com', 'staff')}
+                  className="w-full bg-slate-900 hover:bg-slate-850 border border-slate-800 text-slate-200 px-3 py-1.5 rounded-lg font-bold flex items-center justify-between transition group text-left cursor-pointer"
+                >
+                  <div className="space-y-0.5">
+                    <div className="text-[9px] text-emerald-400 uppercase tracking-wider font-extrabold">Priya Nair — Charge Nurse</div>
+                    <div className="font-mono text-xs">staff@careflow.com</div>
+                  </div>
+                  <span className="text-[9px] bg-indigo-950 text-indigo-400 font-extrabold px-2 py-0.5 rounded border border-indigo-900 group-hover:bg-indigo-600 group-hover:text-white transition">Fill</span>
                 </button>
               </div>
             )}

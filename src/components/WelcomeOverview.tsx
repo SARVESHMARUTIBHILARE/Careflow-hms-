@@ -17,6 +17,11 @@ interface WelcomeOverviewProps {
   switchSimulatedUser: (role: 'admin' | 'doctor' | 'patient') => void;
   onImpersonate: (type: 'doctor' | 'patient', id: string) => void;
   currentUserId: string;
+  isAdmin?: boolean;
+  canViewPatientDetails?: boolean;
+  userRole?: 'admin' | 'director' | 'doctor' | 'staff' | 'patient';
+  totalUsersCount?: number;
+  onNavigateTab?: (tab: 'overview' | 'patient' | 'staff' | 'staffPortal' | 'director' | 'planner' | 'database' | 'profile') => void;
 }
 
 export default function WelcomeOverview({
@@ -28,6 +33,11 @@ export default function WelcomeOverview({
   switchSimulatedUser,
   onImpersonate,
   currentUserId,
+  isAdmin = false,
+  canViewPatientDetails = false,
+  userRole = 'patient',
+  totalUsersCount = 0,
+  onNavigateTab,
 }: WelcomeOverviewProps) {
   return (
     <div id="view-overview" className="space-y-8 animate-fadeIn">
@@ -51,24 +61,71 @@ export default function WelcomeOverview({
             CareFlow links clinical patient scheduling, medical record curation, and expert administrative planning under a single unified dashboard, integrated with audited database schemas and live AI intelligence recommendations.
           </p>
           <div className="flex flex-wrap gap-3 pt-2">
-            <button
-              onClick={() => switchSimulatedUser('patient')}
-              className="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-lg text-sm font-semibold transition-colors flex items-center gap-2 shadow-sm shadow-indigo-100 cursor-pointer"
-            >
-              Patient Experience <ChevronRight className="h-4 w-4" />
-            </button>
-            <button
-              onClick={() => switchSimulatedUser('doctor')}
-              className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-5 py-2.5 rounded-lg text-sm font-semibold transition-all border border-slate-200 flex items-center gap-2 cursor-pointer"
-            >
-              Staff Workspaces <ChevronRight className="h-4 w-4" />
-            </button>
-            <button
-              onClick={() => switchSimulatedUser('admin')}
-              className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-5 py-2.5 rounded-lg text-sm font-semibold transition-all border border-slate-200 flex items-center gap-2 cursor-pointer"
-            >
-              Planning & Analytics <ChevronRight className="h-4 w-4" />
-            </button>
+            {isAdmin ? (
+              <>
+                <button
+                  onClick={() => switchSimulatedUser('patient')}
+                  className="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-lg text-sm font-semibold transition-colors flex items-center gap-2 shadow-sm shadow-indigo-100 cursor-pointer"
+                >
+                  Patient Experience <ChevronRight className="h-4 w-4" />
+                </button>
+                <button
+                  onClick={() => switchSimulatedUser('doctor')}
+                  className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-5 py-2.5 rounded-lg text-sm font-semibold transition-all border border-slate-200 flex items-center gap-2 cursor-pointer"
+                >
+                  Staff Workspaces <ChevronRight className="h-4 w-4" />
+                </button>
+                <button
+                  onClick={() => switchSimulatedUser('admin')}
+                  className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-5 py-2.5 rounded-lg text-sm font-semibold transition-all border border-slate-200 flex items-center gap-2 cursor-pointer"
+                >
+                  Planning & Analytics <ChevronRight className="h-4 w-4" />
+                </button>
+              </>
+            ) : (
+              <>
+                {userRole === 'patient' && onNavigateTab && (
+                  <button
+                    onClick={() => onNavigateTab('patient')}
+                    className="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-lg text-sm font-semibold transition-colors flex items-center gap-2 shadow-sm shadow-indigo-100 cursor-pointer"
+                  >
+                    Open Patient Portal <ChevronRight className="h-4 w-4" />
+                  </button>
+                )}
+                {(userRole === 'doctor' || userRole === 'staff') && onNavigateTab && (
+                  <button
+                    onClick={() => onNavigateTab('staff')}
+                    className="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-lg text-sm font-semibold transition-colors flex items-center gap-2 shadow-sm shadow-indigo-100 cursor-pointer"
+                  >
+                    Open Staff Workspace <ChevronRight className="h-4 w-4" />
+                  </button>
+                )}
+                {userRole === 'director' && onNavigateTab && (
+                  <>
+                    <button
+                      onClick={() => onNavigateTab('director')}
+                      className="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-lg text-sm font-semibold transition-colors flex items-center gap-2 shadow-sm shadow-indigo-100 cursor-pointer"
+                    >
+                      Director & Finance <ChevronRight className="h-4 w-4" />
+                    </button>
+                    <button
+                      onClick={() => onNavigateTab('planner')}
+                      className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-5 py-2.5 rounded-lg text-sm font-semibold transition-all border border-slate-200 flex items-center gap-2 cursor-pointer"
+                    >
+                      Resource Planner <ChevronRight className="h-4 w-4" />
+                    </button>
+                  </>
+                )}
+                {onNavigateTab && (
+                  <button
+                    onClick={() => onNavigateTab('profile')}
+                    className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-5 py-2.5 rounded-lg text-sm font-semibold transition-all border border-slate-200 flex items-center gap-2 cursor-pointer"
+                  >
+                    My Profile & Photo <ChevronRight className="h-4 w-4" />
+                  </button>
+                )}
+              </>
+            )}
           </div>
         </div>
         <div className="bg-slate-50 p-6 rounded-xl border border-slate-200 space-y-4 w-full lg:max-w-xs font-sans text-slate-700 shadow-inner">
@@ -92,8 +149,19 @@ export default function WelcomeOverview({
             <span className="text-slate-900 font-semibold">{auditLogs.length || 3} Logs</span>
           </div>
           <div className="flex justify-between text-sm">
+            <span className="text-slate-500 font-medium">Stored Users:</span>
+            <span className="text-emerald-700 font-bold">{totalUsersCount || doctors.length + patients.length} Accounts</span>
+          </div>
+          <div className="flex justify-between items-center text-sm">
             <span className="text-slate-500 font-medium">Storage Engine:</span>
-            <span className="text-indigo-600 font-bold">Express FileDB</span>
+            <button
+              type="button"
+              onClick={() => onNavigateTab && onNavigateTab('database')}
+              className="text-indigo-600 hover:text-indigo-800 font-bold cursor-pointer hover:underline"
+              title="Open Database Portal to view all stored users"
+            >
+              Express FileDB
+            </button>
           </div>
         </div>
       </div>
@@ -213,6 +281,8 @@ export default function WelcomeOverview({
         patients={patients}
         onImpersonate={onImpersonate}
         currentUserId={currentUserId}
+        canImpersonate={isAdmin}
+        canViewPatientDetails={canViewPatientDetails}
       />
     </div>
   );

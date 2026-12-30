@@ -5,20 +5,12 @@
 
 import React, { useRef, useEffect, useState } from 'react';
 import { User, Heart, Calendar, Pill, Shield, Lock, RefreshCw, Brain, Send, Activity, PlusCircle, FileText } from 'lucide-react';
-import { Patient, Doctor, Appointment, Message } from '../types';
+import { Patient, Doctor, Appointment, Message, AppUser } from '../types';
 import VitalsHistory, { VitalLog } from './VitalsHistory';
 import Vitals30Days from './Vitals30Days';
 
 interface PatientPortalProps {
-  currentUser: {
-    id: string;
-    username: string;
-    role: 'admin' | 'doctor' | 'patient';
-    name: string;
-    title: string;
-    patientId: string | null;
-    doctorId: string | null;
-  };
+  currentUser: AppUser;
   appointments: Appointment[];
   doctors: Doctor[];
   patients: Patient[];

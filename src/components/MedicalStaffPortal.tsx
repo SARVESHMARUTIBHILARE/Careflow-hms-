@@ -5,21 +5,13 @@
 
 import React, { useState, useEffect } from 'react';
 import { UserCheck, Clock, FileText, Plus, Pill, ChevronRight, Activity, Brain, RefreshCw, Filter, PhoneCall, CheckCircle2, Building2, Search, ArrowUpDown, AlertTriangle, Download } from 'lucide-react';
-import { Patient, Doctor, Appointment } from '../types';
+import { Patient, Doctor, Appointment, AppUser } from '../types';
 import HospitalDirectory from './HospitalDirectory';
 import { searchMedicineDatabase, TOTAL_COMBINATIONS, Medicine, getMedicineByIndex } from '../utils/medicineDatabase';
 import EHRVitals from './EHRVitals';
 
 interface MedicalStaffPortalProps {
-  currentUser: {
-    id: string;
-    username: string;
-    role: 'admin' | 'doctor' | 'patient';
-    name: string;
-    title: string;
-    patientId: string | null;
-    doctorId: string | null;
-  };
+  currentUser: AppUser;
   appointments: Appointment[];
   doctors: Doctor[];
   patients: Patient[];
@@ -49,6 +41,7 @@ interface MedicalStaffPortalProps {
   onRefreshData?: () => Promise<void>;
   onImpersonate?: (type: 'doctor' | 'patient', id: string) => void;
   currentUserId?: string;
+  canImpersonate?: boolean;
 }
 
 const formatRelativeTime = (timestampMs: number): string => {
@@ -95,6 +88,7 @@ export default function MedicalStaffPortal({
   onRefreshData,
   onImpersonate,
   currentUserId,
+  canImpersonate = false,
 }: MedicalStaffPortalProps) {
   // Roster Filter State
   const [rosterDeptFilter, setRosterDeptFilter] = useState<'current' | 'all'>('current');
@@ -754,6 +748,7 @@ export default function MedicalStaffPortal({
               patients={patients}
               onImpersonate={onImpersonate || (() => {})}
               currentUserId={currentUserId || ''}
+              canImpersonate={canImpersonate}
               onSelectPatient={(id) => {
                 setSelectedDirectoryPatientId(id);
                 setActiveStaffSubTab('patients');
@@ -1966,6 +1961,7 @@ export default function MedicalStaffPortal({
             patients={patients}
             onImpersonate={onImpersonate || (() => {})}
             currentUserId={currentUserId || ''}
+            canImpersonate={canImpersonate}
             onSelectPatient={(id) => {
               setSelectedDirectoryPatientId(id);
               setActiveStaffSubTab('patients');
