@@ -2,6 +2,7 @@ import express from 'express';
 import { createServer as createViteServer } from 'vite';
 import fs from 'fs';
 import path from 'path';
+import crypto from 'crypto';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
 import { GoogleGenAI, Type } from '@google/genai';
@@ -42,6 +43,25 @@ function writeDB(data: any) {
   } catch (error) {
     console.error('Error writing DB file:', error);
   }
+}
+
+function hashPassword(password: string): string {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const derived = crypto.scryptSync(password, salt, 64).toString('hex');
+  return `scrypt:${salt}:${derived}`;
+}
+
+function verifyPassword(password: string, storedHash?: string): boolean {
+  if (!password || !storedHash || !storedHash.startsWith('scrypt:')) {
+    return false;
+  }
+  const parts = storedHash.split(':');
+  if (parts.length !== 3) return false;
+  const [, salt, keyHex] = parts;
+  const derived = crypto.scryptSync(password, salt, 64);
+  const stored = Buffer.from(keyHex, 'hex');
+  if (derived.length !== stored.length) return false;
+  return crypto.timingSafeEqual(derived, stored);
 }
 
 // Generate simple mock cryptographic hashes for audit trailing (simulating SHA-256)
@@ -110,10 +130,14 @@ async function startServer() {
     const { username, password } = req.body;
     const db = readDB();
 
-    const inputLower = username ? username.trim().toLowerCase() : '';
+    const inputLower = username ? String(username).trim().toLowerCase() : '';
+    const passwordStr = typeof password === 'string' ? password : '';
 
-    // Find user directly by username or by doctor/patient email
-    let user = db.users.find((u: any) => u.username && u.username.toLowerCase() === inputLower);
+    // Find user directly by username, email, or linked doctor/patient email
+    let user = db.users.find((u: any) =>
+      (u.username && u.username.toLowerCase() === inputLower) ||
+      (u.email && u.email.toLowerCase() === inputLower)
+    );
 
     if (!user) {
       // 1. Try to find if input is a Doctor's email
@@ -131,10 +155,23 @@ async function startServer() {
       }
     }
 
-    // In this premium demo/planning prototype, we allow simple matching passwords or 'password123' for easy evaluation.
-    // E.g., user 'patient1' with password 'patient1', 'admin' with 'admin', or 'password123' or 'password'
-    const isValidPassword = password === 'admin' || password === 'password123' || password === 'password' || 
-                            (user && (password === user.username || password === user.id || password === 'patient1' || password === 'drjenkins'));
+    const isRegisteredHash = Boolean(user?.passwordHash && String(user.passwordHash).startsWith('scrypt:'));
+    const isValidPassword = user
+      ? isRegisteredHash
+        ? verifyPassword(passwordStr, user.passwordHash)
+        : (
+            passwordStr === 'admin' ||
+            passwordStr === 'password123' ||
+            passwordStr === 'password' ||
+            passwordStr === user.username ||
+            passwordStr === user.id ||
+            passwordStr === 'patient1' ||
+            passwordStr === 'drjenkins' ||
+            (typeof user.passwordHash === 'string' &&
+              user.passwordHash.startsWith('$2b$10$simulated_') &&
+              user.passwordHash === `$2b$10$simulated_${passwordStr}`)
+          )
+      : false;
 
     if (user && isValidPassword) {
       const token = `jwt_session_token_${user.id}_${Date.now()}`;
@@ -159,7 +196,7 @@ async function startServer() {
       writeDB(db);
       res.status(401).json({ 
         success: false, 
-        message: 'Invalid credentials. You can log in using "admin" (password: "admin"), or doctor/patient email IDs (password: "password123")' 
+        message: 'Invalid credentials. Please verify your email/username and password.' 
       });
     }
   });
@@ -176,7 +213,10 @@ async function startServer() {
     const emailLower = email.trim().toLowerCase();
     
     // Check if email already registered
-    let existingUser = db.users.find((u: any) => u.username && u.username.toLowerCase() === emailLower);
+    let existingUser = db.users.find((u: any) =>
+      (u.email && u.email.toLowerCase() === emailLower) ||
+      (u.username && u.username.toLowerCase() === emailLower)
+    );
     if (!existingUser) {
       const existingDoc = db.doctors.find((d: any) => d.email && d.email.toLowerCase() === emailLower);
       const existingPat = db.patients.find((p: any) => p.email && p.email.toLowerCase() === emailLower);
@@ -195,14 +235,16 @@ async function startServer() {
 
     let patientId = null;
     let doctorId = null;
-    let formattedName = name;
+    let createdPatient: any = null;
+    let createdDoctor: any = null;
+    let formattedName = name.trim();
 
     if (regRole === 'patient') {
       const patientIdVal = `p-${Date.now()}`;
       patientId = patientIdVal;
-      const newPatient = {
+      createdPatient = {
         id: patientIdVal,
-        name,
+        name: formattedName,
         email: emailLower,
         phone: 'Not provided',
         age: 30,
@@ -220,12 +262,12 @@ async function startServer() {
         ],
         prescriptions: []
       };
-      db.patients.push(newPatient);
+      db.patients.push(createdPatient);
     } else {
       const doctorIdVal = `d-${Date.now()}`;
       doctorId = doctorIdVal;
-      formattedName = name.startsWith('Dr.') ? name : `Dr. ${name}`;
-      const newDoctor = {
+      formattedName = formattedName.startsWith('Dr.') ? formattedName : `Dr. ${formattedName}`;
+      createdDoctor = {
         id: doctorIdVal,
         name: formattedName,
         department: 'General Medicine',
@@ -234,13 +276,14 @@ async function startServer() {
         availability: ['Monday', 'Wednesday', 'Friday'],
         slots: ['09:00 AM', '10:00 AM', '11:00 AM', '02:00 PM', '03:00 PM']
       };
-      db.doctors.push(newDoctor);
+      db.doctors.push(createdDoctor);
     }
 
     const newUser = {
       id: userId,
       username: generatedUsername,
-      passwordHash: `$2b$10$simulated_${password || 'password123'}`,
+      email: emailLower,
+      passwordHash: hashPassword(typeof password === 'string' && password.length > 0 ? password : 'password123'),
       role: regRole,
       name: formattedName,
       title: regRole === 'doctor' ? 'General Practice Specialist' : 'Patient',
@@ -265,7 +308,9 @@ async function startServer() {
         title: newUser.title,
         patientId,
         doctorId
-      }
+      },
+      patient: createdPatient,
+      doctor: createdDoctor
     });
   });
 
@@ -279,7 +324,10 @@ async function startServer() {
     }
 
     const emailLower = email.trim().toLowerCase();
-    let user = db.users.find((u: any) => u.username && u.username.toLowerCase() === emailLower);
+    let user = db.users.find((u: any) =>
+      (u.email && u.email.toLowerCase() === emailLower) ||
+      (u.username && u.username.toLowerCase() === emailLower)
+    );
 
     if (!user) {
       // Find if email is mapped in doctor or patient records
@@ -322,14 +370,16 @@ async function startServer() {
 
     let patientId = null;
     let doctorId = null;
-    let formattedName = name;
+    let createdPatient: any = null;
+    let createdDoctor: any = null;
+    let formattedName = name.trim();
 
     if (regRole === 'patient') {
       const patientIdVal = `p-${Date.now()}`;
       patientId = patientIdVal;
-      const newPatient = {
+      createdPatient = {
         id: patientIdVal,
-        name,
+        name: formattedName,
         email: emailLower,
         phone: 'Not provided',
         age: 28,
@@ -347,12 +397,12 @@ async function startServer() {
         ],
         prescriptions: []
       };
-      db.patients.push(newPatient);
+      db.patients.push(createdPatient);
     } else {
       const doctorIdVal = `d-${Date.now()}`;
       doctorId = doctorIdVal;
-      formattedName = name.startsWith('Dr.') ? name : `Dr. ${name}`;
-      const newDoctor = {
+      formattedName = formattedName.startsWith('Dr.') ? formattedName : `Dr. ${formattedName}`;
+      createdDoctor = {
         id: doctorIdVal,
         name: formattedName,
         department: 'General Medicine',
@@ -361,12 +411,13 @@ async function startServer() {
         availability: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
         slots: ['10:00 AM', '11:00 AM', '02:00 PM', '04:00 PM']
       };
-      db.doctors.push(newDoctor);
+      db.doctors.push(createdDoctor);
     }
 
     const newUser = {
       id: userId,
       username: generatedUsername,
+      email: emailLower,
       passwordHash: `$2b$10$simulated_oauth_${provider}`,
       role: regRole,
       name: formattedName,
@@ -392,7 +443,9 @@ async function startServer() {
         title: newUser.title,
         patientId,
         doctorId
-      }
+      },
+      patient: createdPatient,
+      doctor: createdDoctor
     });
   });
 

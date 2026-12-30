@@ -215,8 +215,18 @@ export default function App() {
       try {
         const staticDbModule = await import('../data/db.json');
         const staticDb: any = staticDbModule.default || staticDbModule;
-        const fallbackPatients = Array.isArray(staticDb.patients) ? staticDb.patients : [];
-        const fallbackDoctors = Array.isArray(staticDb.doctors) ? staticDb.doctors : [];
+        const localPatientsRaw = safeStorageGet('careflow_local_patients');
+        const localDoctorsRaw = safeStorageGet('careflow_local_doctors');
+        let localPatients: Patient[] = [];
+        let localDoctors: Doctor[] = [];
+        try {
+          if (localPatientsRaw) localPatients = JSON.parse(localPatientsRaw);
+          if (localDoctorsRaw) localDoctors = JSON.parse(localDoctorsRaw);
+        } catch {
+          // Ignore malformed local records
+        }
+        const fallbackPatients = [...(Array.isArray(localPatients) ? localPatients : []), ...(Array.isArray(staticDb.patients) ? staticDb.patients : [])];
+        const fallbackDoctors = [...(Array.isArray(localDoctors) ? localDoctors : []), ...(Array.isArray(staticDb.doctors) ? staticDb.doctors : [])];
         setPatients(fallbackPatients);
         setDoctors(fallbackDoctors);
         setAppointments(Array.isArray(staticDb.appointments) ? staticDb.appointments : []);
@@ -1003,12 +1013,28 @@ export default function App() {
         <LoginScreen
           doctors={doctors}
           patients={patients}
-          onLoginSuccess={(user) => {
+          onLoginSuccess={(user, createdRecords) => {
+            if (createdRecords?.patient) {
+              setPatients((prev) =>
+                prev.some((p) => p.id === createdRecords.patient!.id)
+                  ? prev
+                  : [createdRecords.patient!, ...prev]
+              );
+            }
+            if (createdRecords?.doctor) {
+              setDoctors((prev) =>
+                prev.some((d) => d.id === createdRecords.doctor!.id)
+                  ? prev
+                  : [createdRecords.doctor!, ...prev]
+              );
+            }
             setCurrentUser(user);
             setIsAuthenticated(true);
+            setActiveTab(user.role === 'doctor' ? 'staff' : user.role === 'patient' ? 'patient' : 'overview');
             safeStorageSet('careflow_logged_in', 'true');
             safeStorageSet('careflow_user', JSON.stringify(user));
-            triggerSuccessAlert(`Welcome back, ${user.name}! Secure session established.`);
+            triggerSuccessAlert(`Welcome, ${user.name}! Secure session established.`);
+            void fetchAllData();
           }}
         />
 

@@ -10,18 +10,83 @@ import {
 } from 'lucide-react';
 import { Doctor, Patient } from '../types';
 
+export interface AuthUser {
+  id: string;
+  username: string;
+  role: 'admin' | 'doctor' | 'patient';
+  name: string;
+  title: string;
+  patientId: string | null;
+  doctorId: string | null;
+}
+
+interface LocalRegisteredAccount {
+  user: AuthUser;
+  email: string;
+  passwordDigest: string;
+  provider?: string;
+}
+
 interface LoginScreenProps {
   doctors: Doctor[];
   patients: Patient[];
-  onLoginSuccess: (user: {
-    id: string;
-    username: string;
-    role: 'admin' | 'doctor' | 'patient';
-    name: string;
-    title: string;
-    patientId: string | null;
-    doctorId: string | null;
-  }) => void;
+  onLoginSuccess: (
+    user: AuthUser,
+    createdRecords?: { patient?: Patient | null; doctor?: Doctor | null }
+  ) => void;
+}
+
+const LOCAL_USERS_KEY = 'careflow_local_users';
+const LOCAL_PATIENTS_KEY = 'careflow_local_patients';
+const LOCAL_DOCTORS_KEY = 'careflow_local_doctors';
+
+function readLocalList<T>(key: string): T[] {
+  try {
+    const raw = window.localStorage.getItem(key);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeLocalList<T>(key: string, items: T[]): void {
+  try {
+    window.localStorage.setItem(key, JSON.stringify(items));
+  } catch {
+    // Ignore storage quota or privacy restrictions
+  }
+}
+
+async function digestPassword(password: string, salt: string): Promise<string> {
+  const input = `${salt}:${password}`;
+  if (typeof window !== 'undefined' && window.crypto?.subtle) {
+    const bytes = new TextEncoder().encode(input);
+    const hashBuffer = await window.crypto.subtle.digest('SHA-256', bytes);
+    return Array.from(new Uint8Array(hashBuffer))
+      .map((b) => b.toString(16).padStart(2, '0'))
+      .join('');
+  }
+  let hash = 0;
+  for (let i = 0; i < input.length; i++) {
+    hash = (hash << 5) - hash + input.charCodeAt(i);
+    hash |= 0;
+  }
+  return `fb_${Math.abs(hash).toString(16)}`;
+}
+
+async function postAuthJson(url: string, payload: Record<string, unknown>) {
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  const contentType = response.headers.get('content-type') || '';
+  if (!contentType.includes('application/json')) {
+    throw new Error('Auth API returned non-JSON response');
+  }
+  const data = await response.json();
+  return { response, data };
 }
 
 export default function LoginScreen({ doctors, patients, onLoginSuccess }: LoginScreenProps) {
@@ -68,31 +133,45 @@ export default function LoginScreen({ doctors, patients, onLoginSuccess }: Login
     setSuccessMsg('');
 
     try {
-      const response = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          username: usernameOrEmail.trim(),
-          password: password,
-        }),
+      const { response, data } = await postAuthJson('/api/auth/login', {
+        username: usernameOrEmail.trim(),
+        password: password,
       });
 
-      const data = await response.json();
       if (response.ok && data.success) {
         setSuccessMsg('Authentication verified. Securing tunnel...');
         setTimeout(() => {
           onLoginSuccess(data.user);
-        }, 800);
+        }, 500);
       } else {
         setErrorMsg(data.message || 'Invalid credentials. Please verify your email ID or username.');
       }
     } catch (err) {
-      console.error('Server auth failed, using local fallback mapping:', err);
-      
-      const input = usernameOrEmail.trim().toLowerCase();
-      let matchedUser: any = null;
+      console.warn('Server auth unavailable, using local authentication:', err);
 
-      if (input === 'admin' || input === 'admin@careflow.com') {
+      const input = usernameOrEmail.trim().toLowerCase();
+      let matchedUser: AuthUser | null = null;
+
+      // 1. Check locally created accounts first
+      const localAccounts = readLocalList<LocalRegisteredAccount>(LOCAL_USERS_KEY);
+      const localMatch = localAccounts.find(
+        (acc) =>
+          acc.email.toLowerCase() === input ||
+          acc.user.username.toLowerCase() === input
+      );
+      if (localMatch) {
+        const expectedDigest = await digestPassword(password, localMatch.user.id);
+        if (expectedDigest === localMatch.passwordDigest) {
+          matchedUser = localMatch.user;
+        } else {
+          setErrorMsg('Incorrect password for this account. Please try again.');
+          setLoading(false);
+          return;
+        }
+      }
+
+      // 2. Check built-in admin account
+      if (!matchedUser && (input === 'admin' || input === 'admin@careflow.com' || input === 'admin@hospital.com')) {
         if (password === 'admin' || password === 'password123') {
           matchedUser = {
             id: 'u-admin',
@@ -104,10 +183,27 @@ export default function LoginScreen({ doctors, patients, onLoginSuccess }: Login
             doctorId: null
           };
         }
-      } else {
-        // Check doctors
-        const doc = doctors.find(d => d.email?.toLowerCase() === input || d.id.toLowerCase() === input);
-        if (doc) {
+      }
+
+      // 3. Check demo doctors & patients
+      if (!matchedUser) {
+        const validDemoPassword =
+          password === 'password123' ||
+          password === 'password' ||
+          password === 'admin' ||
+          password === 'patient1' ||
+          password === 'drjenkins';
+
+        const allDoctors = [...doctors, ...readLocalList<Doctor>(LOCAL_DOCTORS_KEY)];
+        const allPatients = [...patients, ...readLocalList<Patient>(LOCAL_PATIENTS_KEY)];
+
+        const doc = allDoctors.find(
+          (d) =>
+            d.email?.toLowerCase() === input ||
+            d.id.toLowerCase() === input ||
+            d.email?.split('@')[0]?.toLowerCase() === input
+        );
+        if (doc && (validDemoPassword || password === doc.id)) {
           matchedUser = {
             id: `u-doc-${doc.id}`,
             username: `dr${doc.name.replace('Dr. ', '').split(' ').pop()?.toLowerCase() || 'doc'}`,
@@ -118,12 +214,16 @@ export default function LoginScreen({ doctors, patients, onLoginSuccess }: Login
             doctorId: doc.id
           };
         } else {
-          // Check patients
-          const pat = patients.find(p => p.email?.toLowerCase() === input || p.id.toLowerCase() === input);
-          if (pat) {
+          const pat = allPatients.find(
+            (p) =>
+              p.email?.toLowerCase() === input ||
+              p.id.toLowerCase() === input ||
+              p.email?.split('@')[0]?.toLowerCase() === input
+          );
+          if (pat && (validDemoPassword || password === pat.id)) {
             matchedUser = {
               id: `u-pat-${pat.id}`,
-              username: `${pat.name.split(' ')[0]?.toLowerCase() || 'patient'}`,
+              username: pat.email?.split('@')[0]?.toLowerCase() || pat.name.split(' ')[0]?.toLowerCase() || 'patient',
               role: 'patient',
               name: pat.name,
               title: 'Patient',
@@ -137,8 +237,8 @@ export default function LoginScreen({ doctors, patients, onLoginSuccess }: Login
       if (matchedUser) {
         setSuccessMsg('Session established. Redirecting...');
         setTimeout(() => {
-          onLoginSuccess(matchedUser);
-        }, 600);
+          onLoginSuccess(matchedUser!);
+        }, 400);
       } else {
         setErrorMsg('Authentication failed. Please verify your email ID/username and password.');
       }
@@ -166,30 +266,111 @@ export default function LoginScreen({ doctors, patients, onLoginSuccess }: Login
     setErrorMsg('');
     setSuccessMsg('');
 
+    const cleanName = regName.trim();
+    const cleanEmail = regEmail.trim().toLowerCase();
+
     try {
-      const response = await fetch('/api/auth/register', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: regName.trim(),
-          email: regEmail.trim(),
-          role: regRole,
-          password: regPassword,
-          provider: 'Email ID'
-        }),
+      const { response, data } = await postAuthJson('/api/auth/register', {
+        name: cleanName,
+        email: cleanEmail,
+        role: regRole,
+        password: regPassword,
+        provider: 'Email ID'
       });
 
-      const data = await response.json();
       if (response.ok && data.success) {
         setSuccessMsg(`Welcome, ${data.user.name}! Your account has been registered successfully.`);
         setTimeout(() => {
-          onLoginSuccess(data.user);
-        }, 1200);
+          onLoginSuccess(data.user, { patient: data.patient || null, doctor: data.doctor || null });
+        }, 600);
       } else {
         setErrorMsg(data.message || 'Registration failed. This email ID might be in use.');
       }
     } catch (err) {
-      setErrorMsg('Error contacting servers. Simulated registration enabled via mock profile.');
+      console.warn('Server registration unavailable, creating local account:', err);
+
+      const localAccounts = readLocalList<LocalRegisteredAccount>(LOCAL_USERS_KEY);
+      const emailTaken =
+        localAccounts.some((acc) => acc.email.toLowerCase() === cleanEmail) ||
+        doctors.some((d) => d.email?.toLowerCase() === cleanEmail) ||
+        patients.some((p) => p.email?.toLowerCase() === cleanEmail);
+
+      if (emailTaken) {
+        setErrorMsg('This email is already registered. Please log in instead.');
+        setLoading(false);
+        return;
+      }
+
+      const timestamp = Date.now();
+      const userId = `u-local-${timestamp}`;
+      const generatedUsername = cleanEmail.split('@')[0];
+      let formattedName = cleanName;
+      let createdPatient: Patient | null = null;
+      let createdDoctor: Doctor | null = null;
+      let patientId: string | null = null;
+      let doctorId: string | null = null;
+
+      if (regRole === 'patient') {
+        patientId = `p-local-${timestamp}`;
+        createdPatient = {
+          id: patientId,
+          name: formattedName,
+          email: cleanEmail,
+          phone: 'Not provided',
+          age: 30,
+          gender: 'Other',
+          bloodType: 'O+',
+          allergies: [],
+          medicalHistory: [
+            {
+              date: new Date().toISOString().split('T')[0],
+              condition: 'CareFlow Online Registration',
+              doctor: 'System Intake',
+              notes: 'Signed up via Email ID. Initial profile created.',
+              status: 'Active'
+            }
+          ],
+          prescriptions: []
+        };
+        const existingPatients = readLocalList<Patient>(LOCAL_PATIENTS_KEY);
+        writeLocalList(LOCAL_PATIENTS_KEY, [createdPatient, ...existingPatients]);
+      } else {
+        doctorId = `d-local-${timestamp}`;
+        formattedName = formattedName.startsWith('Dr.') ? formattedName : `Dr. ${formattedName}`;
+        createdDoctor = {
+          id: doctorId,
+          name: formattedName,
+          department: 'General Medicine',
+          specialization: 'General Practice',
+          email: cleanEmail,
+          availability: ['Monday', 'Wednesday', 'Friday'],
+          slots: ['09:00 AM', '10:00 AM', '11:00 AM', '02:00 PM', '03:00 PM']
+        };
+        const existingDoctors = readLocalList<Doctor>(LOCAL_DOCTORS_KEY);
+        writeLocalList(LOCAL_DOCTORS_KEY, [createdDoctor, ...existingDoctors]);
+      }
+
+      const newUser: AuthUser = {
+        id: userId,
+        username: generatedUsername,
+        role: regRole,
+        name: formattedName,
+        title: regRole === 'doctor' ? 'General Practice Specialist' : 'Patient',
+        patientId,
+        doctorId
+      };
+
+      const passwordDigest = await digestPassword(regPassword, userId);
+      writeLocalList<LocalRegisteredAccount>(LOCAL_USERS_KEY, [
+        ...localAccounts,
+        { user: newUser, email: cleanEmail, passwordDigest, provider: 'Email ID' }
+      ]);
+
+      setSuccessMsg(`Welcome, ${newUser.name}! Your account has been created and authenticated.`);
+      setTimeout(() => {
+        onLoginSuccess(newUser, { patient: createdPatient, doctor: createdDoctor });
+      }, 600);
+    } finally {
       setLoading(false);
     }
   };
@@ -209,30 +390,112 @@ export default function LoginScreen({ doctors, patients, onLoginSuccess }: Login
     setErrorMsg('');
     setSuccessMsg('');
 
+    const provider = activeOAuthProvider || 'OAuth';
+    const cleanName = oauthName.trim();
+    const cleanEmail = oauthEmail.trim().toLowerCase();
+
     try {
-      const response = await fetch('/api/auth/oauth', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: oauthName.trim(),
-          email: oauthEmail.trim(),
-          provider: activeOAuthProvider,
-          role: oauthRole
-        }),
+      const { response, data } = await postAuthJson('/api/auth/oauth', {
+        name: cleanName,
+        email: cleanEmail,
+        provider,
+        role: oauthRole
       });
 
-      const data = await response.json();
       if (response.ok && data.success) {
-        setSuccessMsg(`Federated connection with ${activeOAuthProvider} successful! logged in as ${data.user.name}.`);
+        setSuccessMsg(`Federated connection with ${provider} successful! Logged in as ${data.user.name}.`);
         setActiveOAuthProvider(null);
         setTimeout(() => {
-          onLoginSuccess(data.user);
-        }, 1200);
+          onLoginSuccess(data.user, { patient: data.patient || null, doctor: data.doctor || null });
+        }, 600);
       } else {
         setErrorMsg(data.message || 'Federated OAuth handshake failed.');
       }
     } catch (err) {
-      setErrorMsg('Handshake timeout. Registered successfully locally.');
+      console.warn('Server OAuth unavailable, authenticating locally:', err);
+
+      const localAccounts = readLocalList<LocalRegisteredAccount>(LOCAL_USERS_KEY);
+      const existingLocal = localAccounts.find((acc) => acc.email.toLowerCase() === cleanEmail);
+      if (existingLocal) {
+        setSuccessMsg(`Federated connection with ${provider} successful! Logged in as ${existingLocal.user.name}.`);
+        setActiveOAuthProvider(null);
+        setTimeout(() => {
+          onLoginSuccess(existingLocal.user);
+        }, 500);
+        return;
+      }
+
+      const timestamp = Date.now();
+      const userId = `u-oauth-${timestamp}`;
+      const generatedUsername = cleanEmail.split('@')[0];
+      let formattedName = cleanName;
+      let createdPatient: Patient | null = null;
+      let createdDoctor: Doctor | null = null;
+      let patientId: string | null = null;
+      let doctorId: string | null = null;
+
+      if (oauthRole === 'patient') {
+        patientId = `p-local-${timestamp}`;
+        createdPatient = {
+          id: patientId,
+          name: formattedName,
+          email: cleanEmail,
+          phone: 'Not provided',
+          age: 28,
+          gender: 'Other',
+          bloodType: 'O+',
+          allergies: [],
+          medicalHistory: [
+            {
+              date: new Date().toISOString().split('T')[0],
+              condition: `Authorized with ${provider}`,
+              doctor: 'System Gatekeeper',
+              notes: `Registered via ${provider} OAuth federation with email ${cleanEmail}.`,
+              status: 'Active'
+            }
+          ],
+          prescriptions: []
+        };
+        const existingPatients = readLocalList<Patient>(LOCAL_PATIENTS_KEY);
+        writeLocalList(LOCAL_PATIENTS_KEY, [createdPatient, ...existingPatients]);
+      } else {
+        doctorId = `d-local-${timestamp}`;
+        formattedName = formattedName.startsWith('Dr.') ? formattedName : `Dr. ${formattedName}`;
+        createdDoctor = {
+          id: doctorId,
+          name: formattedName,
+          department: 'General Medicine',
+          specialization: 'General Practice',
+          email: cleanEmail,
+          availability: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+          slots: ['10:00 AM', '11:00 AM', '02:00 PM', '04:00 PM']
+        };
+        const existingDoctors = readLocalList<Doctor>(LOCAL_DOCTORS_KEY);
+        writeLocalList(LOCAL_DOCTORS_KEY, [createdDoctor, ...existingDoctors]);
+      }
+
+      const newUser: AuthUser = {
+        id: userId,
+        username: generatedUsername,
+        role: oauthRole,
+        name: formattedName,
+        title: oauthRole === 'doctor' ? 'General Practice Specialist' : 'Patient',
+        patientId,
+        doctorId
+      };
+
+      const passwordDigest = await digestPassword(`oauth_${provider}`, userId);
+      writeLocalList<LocalRegisteredAccount>(LOCAL_USERS_KEY, [
+        ...localAccounts,
+        { user: newUser, email: cleanEmail, passwordDigest, provider }
+      ]);
+
+      setSuccessMsg(`Federated connection with ${provider} successful! Logged in as ${newUser.name}.`);
+      setActiveOAuthProvider(null);
+      setTimeout(() => {
+        onLoginSuccess(newUser, { patient: createdPatient, doctor: createdDoctor });
+      }, 500);
+    } finally {
       setLoading(false);
     }
   };
@@ -383,9 +646,14 @@ export default function LoginScreen({ doctors, patients, onLoginSuccess }: Login
 
                   <button
                     type="submit"
-                    className="w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white py-2.5 px-4 rounded-xl text-xs font-black uppercase tracking-wider transition-all shadow-md hover:from-indigo-500 hover:to-purple-500 cursor-pointer"
+                    disabled={loading}
+                    className="w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white py-2.5 px-4 rounded-xl text-xs font-black uppercase tracking-wider transition-all shadow-md hover:from-indigo-500 hover:to-purple-500 cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2"
                   >
-                    Authenticate and Enter
+                    {loading ? (
+                      <span className="h-4 w-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+                    ) : (
+                      'Authenticate and Enter'
+                    )}
                   </button>
                 </form>
               </div>
