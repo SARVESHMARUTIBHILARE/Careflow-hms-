@@ -30,7 +30,7 @@ jobs:
         run: npm install --no-audit --no-fund
 
       - name: Build static site
-        run: npm run build && test -f dist/index.html
+        run: NODE_ENV=production npm run build && test -f dist/index.html && test -d dist/assets && test -f dist/.nojekyll
 
       - name: Setup Pages
         uses: actions/configure-pages@v5

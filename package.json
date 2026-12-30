@@ -5,8 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "tsx server.ts",
-    "build": "vite build",
-    "build:pages": "vite build && rm -rf docs && cp -r dist docs",
+    "build": "NODE_ENV=production vite build",
+    "build:pages": "NODE_ENV=production vite build && rm -rf docs && cp -r dist docs",
     "start": "node --experimental-strip-types server.ts",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",

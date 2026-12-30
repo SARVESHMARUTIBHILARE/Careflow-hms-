@@ -13,22 +13,88 @@
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
     <script>
-      window.addEventListener('load', function () {
-        var root = document.getElementById('root');
-        var entry = document.querySelector('script[src="/src/main.tsx"]');
-        if (!entry || (root && root.childElementCount > 0)) return;
-        if (location.pathname.indexOf('/docs') !== -1) return;
-        var base = location.pathname.replace(/\/index\.html$/, '').replace(/\/$/, '');
-        var target = base + '/docs/';
-        fetch(target + 'index.html')
-          .then(function (r) { return r.ok ? r.text() : ''; })
-          .then(function (html) {
-            if (html && html.indexOf('./assets/') !== -1 && root && root.childElementCount === 0) {
-              location.replace(target);
+      (function () {
+        var lastBootError = '';
+        window.addEventListener('error', function (e) {
+          var msg = (e && e.message) || '';
+          if (msg && msg.toLowerCase().indexOf('websocket') === -1 && !lastBootError) {
+            lastBootError = msg;
+          }
+        });
+        window.addEventListener('unhandledrejection', function (e) {
+          var r = e && e.reason;
+          var msg = (r && (r.message || String(r))) || '';
+          if (msg && msg.toLowerCase().indexOf('websocket') === -1 && !lastBootError) {
+            lastBootError = msg;
+          }
+        });
+
+        function showFallback(message, detail) {
+          var root = document.getElementById('root');
+          if (!root || root.childElementCount > 0) return;
+          var wrap = document.createElement('div');
+          wrap.setAttribute('style', 'min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#f8fafc;font-family:system-ui,-apple-system,sans-serif;color:#0f172a;');
+          var card = document.createElement('div');
+          card.setAttribute('style', 'max-width:460px;width:100%;background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:24px;box-shadow:0 4px 16px rgba(15,23,42,.06);');
+          var h1 = document.createElement('h1');
+          h1.textContent = 'CareFlow could not finish loading';
+          h1.setAttribute('style', 'margin:0 0 8px;font-size:18px;font-weight:700;');
+          var p = document.createElement('p');
+          p.textContent = message;
+          p.setAttribute('style', 'margin:0 0 12px;font-size:14px;line-height:1.5;color:#475569;');
+          card.appendChild(h1);
+          card.appendChild(p);
+          if (detail) {
+            var code = document.createElement('pre');
+            code.textContent = detail;
+            code.setAttribute('style', 'margin:0 0 16px;padding:10px 12px;background:#f1f5f9;border-radius:8px;font-size:12px;color:#334155;white-space:pre-wrap;word-break:break-word;');
+            card.appendChild(code);
+          }
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = 'Reload Page';
+          btn.setAttribute('style', 'background:#4f46e5;color:#fff;border:none;border-radius:8px;padding:10px 16px;font-size:13px;font-weight:600;cursor:pointer;');
+          btn.addEventListener('click', function () { location.reload(); });
+          card.appendChild(btn);
+          wrap.appendChild(card);
+          root.appendChild(wrap);
+        }
+
+        window.addEventListener('load', function () {
+          setTimeout(function () {
+            var root = document.getElementById('root');
+            if (!root || root.childElementCount > 0) return;
+            var entry = document.querySelector('script[src="/src/main.tsx"]');
+            if (entry && location.pathname.indexOf('/docs') === -1) {
+              var base = location.pathname.replace(/\/index\.html$/, '').replace(/\/$/, '');
+              var target = base + '/docs/';
+              fetch(target + 'index.html')
+                .then(function (r) { return r.ok ? r.text() : ''; })
+                .then(function (html) {
+                  if (html && html.indexOf('./assets/') !== -1 && root.childElementCount === 0) {
+                    location.replace(target);
+                    return;
+                  }
+                  showFallback(
+                    'This GitHub Pages site is serving the source folder instead of the built app. In GitHub Settings → Pages, set Source to "GitHub Actions" or deploy the "/docs" folder on your branch.',
+                    lastBootError
+                  );
+                })
+                .catch(function () {
+                  showFallback(
+                    'This GitHub Pages site is serving the source folder instead of the built app. In GitHub Settings → Pages, set Source to "GitHub Actions" or deploy the "/docs" folder on your branch.',
+                    lastBootError
+                  );
+                });
+              return;
             }
-          })
-          .catch(function () {});
-      });
+            showFallback(
+              'A script or asset failed to load. Please hard-refresh the page or redeploy the latest build.',
+              lastBootError
+            );
+          }, 2000);
+        });
+      })();
     </script>
   </body>
 </html>
