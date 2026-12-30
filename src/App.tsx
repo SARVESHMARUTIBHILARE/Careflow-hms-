@@ -12,15 +12,7 @@ import {
   Database,
   CheckCircle,
   AlertTriangle,
-  LogOut,
-  Smartphone,
-  Monitor,
-  X,
-  ChevronRight,
-  Copy,
-  Check,
-  ExternalLink,
-  Sparkles
+  LogOut
 } from 'lucide-react';
 
 // --- Shared Types & Sub-Components ---
@@ -80,15 +72,6 @@ export default function App() {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
     return safeStorageGet('careflow_logged_in') === 'true';
   });
-
-  // Desktop View & Mobile Sync States
-  const [isForcedDesktopMode, setIsForcedDesktopMode] = useState<boolean>(() => {
-    return safeStorageGet('careflow_forced_desktop') === 'true';
-  });
-  const [showPhoneSyncModal, setShowPhoneSyncModal] = useState<boolean>(false);
-  const [activeInstructionTab, setActiveInstructionTab] = useState<'chrome' | 'safari'>('chrome');
-  const [copySuccess, setCopySuccess] = useState<boolean>(false);
-  const [mobileUrl, setMobileUrl] = useState<string>('');
 
   // Simulated Logged-In Users (for role switching and active auth session)
   const [currentUser, setCurrentUser] = useState<{
@@ -247,29 +230,7 @@ export default function App() {
 
   useEffect(() => {
     fetchAllData();
-    if (typeof window !== 'undefined') {
-      setMobileUrl(window.location.href);
-    }
   }, []);
-
-  // Dynamically update viewport meta tag for Simulated Desktop Mode scale-to-fit
-  useEffect(() => {
-    if (typeof document !== 'undefined') {
-      let viewportMeta = document.querySelector('meta[name="viewport"]');
-      if (!viewportMeta) {
-        viewportMeta = document.createElement('meta');
-        viewportMeta.setAttribute('name', 'viewport');
-        document.head.appendChild(viewportMeta);
-      }
-      if (isForcedDesktopMode) {
-        // Render 1280px desktop width and scale out so it fits phone displays beautifully
-        viewportMeta.setAttribute('content', 'width=1280, initial-scale=0.3, minimum-scale=0.1, maximum-scale=5.0');
-      } else {
-        // Restore default responsive mobile viewport behavior
-        viewportMeta.setAttribute('content', 'width=device-width, initial-scale=1.0');
-      }
-    }
-  }, [isForcedDesktopMode]);
 
   // Handle temporary alert display
   const triggerSuccessAlert = (msg: string) => {
@@ -812,203 +773,9 @@ export default function App() {
     }
   };
 
-  // Render the Phone Sync & Desktop View Mode Helper Modal
-  const renderPhoneSyncModal = () => {
-    const displayUrl = mobileUrl || (typeof window !== 'undefined' ? window.location.href : 'https://careflow.com');
-    const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&color=4f46e5&data=${encodeURIComponent(displayUrl)}`;
-
-    const handleCopyUrl = () => {
-      navigator.clipboard.writeText(displayUrl);
-      setCopySuccess(true);
-      setTimeout(() => setCopySuccess(false), 2000);
-    };
-
-    return (
-      <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-60 flex items-center justify-center p-4 animate-fadeIn">
-        <div className="bg-white rounded-2xl border border-slate-200 w-full max-w-2xl overflow-hidden shadow-2xl flex flex-col md:flex-row text-slate-800">
-          {/* Left Column: QR Code & URL Link */}
-          <div className="p-6 bg-slate-50 border-r border-slate-100 flex flex-col items-center justify-between text-center md:w-5/12 space-y-4">
-            <div className="space-y-1">
-              <span className="bg-indigo-100 text-indigo-700 text-[10px] font-black uppercase px-2 py-0.5 rounded-full">
-                Scan Camera QR
-              </span>
-              <h3 className="text-sm font-bold text-slate-800">Scan & Sync</h3>
-            </div>
-
-            <div className="relative p-3.5 bg-white rounded-xl border border-slate-200/80 shadow-inner flex items-center justify-center">
-              <img 
-                src={qrCodeUrl} 
-                alt="QR Code" 
-                className="w-40 h-40 object-contain rounded-md"
-                referrerPolicy="no-referrer"
-              />
-              <div className="absolute -bottom-2 bg-indigo-600 text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full shadow-sm">
-                Open on Phone
-              </div>
-            </div>
-
-            <div className="w-full space-y-2">
-              <div className="text-left">
-                <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider block mb-1 pl-1">Editable Link URL</span>
-                <input
-                  type="text"
-                  value={mobileUrl}
-                  onChange={(e) => setMobileUrl(e.target.value)}
-                  placeholder="https://careflow.com"
-                  className="w-full bg-white border border-slate-200 rounded-lg p-2 font-mono text-[10px] text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500 shadow-sm"
-                />
-              </div>
-              <button
-                onClick={handleCopyUrl}
-                className="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold py-1.5 px-3 rounded-lg transition flex items-center justify-center gap-1.5 cursor-pointer shadow-sm"
-              >
-                {copySuccess ? <Check className="h-3.5 w-3.5 text-white" /> : <Copy className="h-3.5 w-3.5" />}
-                {copySuccess ? 'Copied Link!' : 'Copy Site Link'}
-              </button>
-            </div>
-          </div>
-
-          {/* Right Column: Instructions & Toggle */}
-          <div className="p-6 flex flex-col justify-between md:w-7/12 space-y-5 text-left">
-            <div className="flex items-center justify-between">
-              <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
-                <Smartphone className="h-5 w-5 text-indigo-600" /> Desktop Mode Guide
-              </h3>
-              <button 
-                onClick={() => setShowPhoneSyncModal(false)}
-                className="text-slate-400 hover:text-slate-600 p-1.5 hover:bg-slate-100 rounded-lg transition cursor-pointer"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            <p className="text-xs text-slate-500 leading-relaxed font-medium">
-              View the full dashboard on your mobile device as if you were on a widescreen desktop computer:
-            </p>
-
-            {/* Instruction Tabs */}
-            <div className="space-y-3">
-              <div className="flex border-b border-slate-200">
-                <button
-                  type="button"
-                  onClick={() => setActiveInstructionTab('chrome')}
-                  className={`flex-1 text-xs font-bold pb-2 transition border-b-2 text-center uppercase tracking-wider ${
-                    activeInstructionTab === 'chrome'
-                      ? 'border-indigo-600 text-indigo-600'
-                      : 'border-transparent text-slate-400 hover:text-slate-600'
-                  }`}
-                >
-                  Google Chrome
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveInstructionTab('safari')}
-                  className={`flex-1 text-xs font-bold pb-2 transition border-b-2 text-center uppercase tracking-wider ${
-                    activeInstructionTab === 'safari'
-                      ? 'border-indigo-600 text-indigo-600'
-                      : 'border-transparent text-slate-400 hover:text-slate-600'
-                  }`}
-                >
-                  Apple Safari
-                </button>
-              </div>
-
-              {activeInstructionTab === 'chrome' ? (
-                <div className="space-y-2.5 text-xs text-slate-600 animate-fadeIn">
-                  <div className="flex items-start gap-2">
-                    <span className="bg-slate-100 text-slate-800 font-bold px-1.5 py-0.5 rounded text-[10px]">1</span>
-                    <span>Scan the QR code left with your phone's camera & open link.</span>
-                  </div>
-                  <div className="flex items-start gap-2">
-                    <span className="bg-slate-100 text-slate-800 font-bold px-1.5 py-0.5 rounded text-[10px]">2</span>
-                    <span>Tap the **three vertical dots `⋮`** menu icon in top right.</span>
-                  </div>
-                  <div className="flex items-start gap-2">
-                    <span className="bg-slate-100 text-slate-800 font-bold px-1.5 py-0.5 rounded text-[10px]">3</span>
-                    <span>Check the option for **"Desktop site"** (Android) or **"Request Desktop Site"** (iOS).</span>
-                  </div>
-                </div>
-              ) : (
-                <div className="space-y-2.5 text-xs text-slate-600 animate-fadeIn">
-                  <div className="flex items-start gap-2">
-                    <span className="bg-slate-100 text-slate-800 font-bold px-1.5 py-0.5 rounded text-[10px]">1</span>
-                    <span>Scan the QR code left to open the page in Safari browser.</span>
-                  </div>
-                  <div className="flex items-start gap-2">
-                    <span className="bg-slate-100 text-slate-800 font-bold px-1.5 py-0.5 rounded text-[10px]">2</span>
-                    <span>Tap the **format button `aA`** icon in left of search address bar.</span>
-                  </div>
-                  <div className="flex items-start gap-2">
-                    <span className="bg-slate-100 text-slate-800 font-bold px-1.5 py-0.5 rounded text-[10px]">3</span>
-                    <span>Select **"Request Desktop Website"** from the drop-down menu options.</span>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Simulated Desktop Mode Toggle */}
-            <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-4 space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-850 flex items-center gap-1.5">
-                  <Monitor className="h-4.5 w-4.5 text-indigo-600" /> Simulated Desktop Mode
-                </span>
-                <label className="relative inline-flex items-center cursor-pointer select-none">
-                  <input 
-                    type="checkbox" 
-                    checked={isForcedDesktopMode}
-                    onChange={(e) => {
-                      const enabled = e.target.checked;
-                      setIsForcedDesktopMode(enabled);
-                      safeStorageSet('careflow_forced_desktop', enabled ? 'true' : 'false');
-                      triggerSuccessAlert(enabled ? 'Forced desktop viewport dimensions!' : 'Returned to mobile responsive layout.');
-                    }}
-                    className="sr-only peer"
-                  />
-                  <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-indigo-600"></div>
-                </label>
-              </div>
-              <p className="text-[11px] text-slate-500 leading-normal">
-                If enabled, we automatically force the web page dimensions to `1280px` wide so you get a full desktop layout directly on your smartphone screen!
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  };
-
   if (!isAuthenticated) {
     return (
-      <div 
-        style={isForcedDesktopMode ? { minWidth: '1280px', width: '1280px', margin: '0 auto', overflowX: 'auto', position: 'relative', boxShadow: '0 25px 50px -12px rgb(0 0 0 / 0.5)' } : {}}
-        className={isForcedDesktopMode ? "bg-slate-900 min-h-screen relative" : "relative"}
-      >
-        {isForcedDesktopMode && (
-          <div className="bg-gradient-to-r from-indigo-600 via-violet-600 to-pink-600 text-white px-4 py-2 flex items-center justify-between text-xs font-bold shadow-md sticky top-0 z-50">
-            <div className="flex items-center gap-2">
-              <span className="bg-white/20 px-2 py-0.5 rounded text-[10px] uppercase font-extrabold">Simulated Desktop View</span>
-              <span>This page is forced to desktop dimensions (1280px). Scroll horizontally if viewed on a narrow screen/phone.</span>
-            </div>
-            <div className="flex items-center gap-4">
-              <button 
-                onClick={() => {
-                  setIsForcedDesktopMode(false);
-                  safeStorageSet('careflow_forced_desktop', 'false');
-                  triggerSuccessAlert('Returned to standard responsive viewport.');
-                }}
-                className="bg-white text-indigo-600 hover:bg-indigo-50 px-3 py-1 rounded-lg font-bold transition shadow-sm cursor-pointer"
-              >
-                Disable Desktop Mode
-              </button>
-              <button
-                onClick={() => setShowPhoneSyncModal(true)}
-                className="bg-indigo-950/35 hover:bg-indigo-950/50 border border-white/20 text-white px-3 py-1 rounded-lg font-bold transition flex items-center gap-1.5 cursor-pointer"
-              >
-                📱 Phone QR Sync
-              </button>
-            </div>
-          </div>
-        )}
+      <div className="relative">
 
         <LoginScreen
           doctors={doctors}
@@ -1038,61 +805,12 @@ export default function App() {
           }}
         />
 
-        {/* Floating View Controller */}
-        <div className="fixed bottom-6 right-6 z-50 flex flex-col gap-2">
-          <button
-            id="phone-sync-trigger-unauth"
-            onClick={() => setShowPhoneSyncModal(true)}
-            className="bg-gradient-to-tr from-indigo-600 to-pink-600 hover:from-indigo-500 hover:to-pink-500 text-white p-3.5 rounded-full shadow-lg hover:shadow-xl hover:scale-105 transition duration-150 flex items-center justify-center cursor-pointer group relative"
-            title="Open on Phone / Desktop Mode Helper"
-          >
-            <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="5" y="2" width="14" height="20" rx="2" ry="2" />
-              <line x1="12" y1="18" x2="12.01" y2="18" strokeWidth="4" />
-            </svg>
-            <span className="absolute right-14 bg-slate-900 text-white text-[11px] font-bold px-3 py-1.5 rounded-xl border border-slate-800 shadow-md whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
-              📱 Open on Phone / Desktop Mode Helper
-            </span>
-          </button>
-        </div>
-
-        {showPhoneSyncModal && renderPhoneSyncModal()}
       </div>
     );
   }
 
   return (
-    <div 
-      style={isForcedDesktopMode ? { minWidth: '1280px', width: '1280px', margin: '0 auto', overflowX: 'auto', position: 'relative', boxShadow: '0 25px 50px -12px rgb(0 0 0 / 0.5)' } : {}}
-      className={isForcedDesktopMode ? "bg-slate-900 min-h-screen relative" : "relative"}
-    >
-      {isForcedDesktopMode && (
-        <div className="bg-gradient-to-r from-indigo-600 via-violet-600 to-pink-600 text-white px-4 py-2 flex items-center justify-between text-xs font-bold shadow-md sticky top-0 z-55">
-          <div className="flex items-center gap-2">
-            <span className="bg-white/20 px-2 py-0.5 rounded text-[10px] uppercase font-extrabold">Simulated Desktop View</span>
-            <span>This page is forced to desktop dimensions (1280px). Scroll horizontally if viewed on a narrow screen/phone.</span>
-          </div>
-          <div className="flex items-center gap-4">
-            <button 
-              onClick={() => {
-                setIsForcedDesktopMode(false);
-                safeStorageSet('careflow_forced_desktop', 'false');
-                triggerSuccessAlert('Returned to standard responsive viewport.');
-              }}
-              className="bg-white text-indigo-600 hover:bg-indigo-50 px-3 py-1 rounded-lg font-bold transition shadow-sm cursor-pointer"
-            >
-              Disable Desktop Mode
-            </button>
-            <button
-              onClick={() => setShowPhoneSyncModal(true)}
-              className="bg-indigo-950/35 hover:bg-indigo-950/50 border border-white/20 text-white px-3 py-1 rounded-lg font-bold transition flex items-center gap-1.5 cursor-pointer"
-            >
-              📱 Phone QR Sync
-            </button>
-          </div>
-        </div>
-      )}
-
+    <div className="relative">
       <div id="careflow-app" className="min-h-screen bg-slate-50 text-slate-800 flex flex-col font-sans antialiased">
       {/* --- Brand Top Header --- */}
       <header id="main-header" className="bg-white border-b border-slate-200 sticky top-0 z-50 px-4 py-3 sm:px-6 shadow-sm">
@@ -1459,26 +1177,6 @@ export default function App() {
         <p className="font-medium text-slate-400">HIPAA Protected Health Information System. All clinical write actions published and linked cryptographically.</p>
       </footer>
     </div>
-
-    {/* Floating View Controller for Authenticated State */}
-    <div className="fixed bottom-6 right-6 z-50 flex flex-col gap-2">
-      <button
-        id="phone-sync-trigger-auth"
-        onClick={() => setShowPhoneSyncModal(true)}
-        className="bg-gradient-to-tr from-indigo-600 to-pink-600 hover:from-indigo-500 hover:to-pink-500 text-white p-3.5 rounded-full shadow-lg hover:shadow-xl hover:scale-105 transition duration-150 flex items-center justify-center cursor-pointer group relative"
-        title="Open on Phone / Desktop Mode Helper"
-      >
-        <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-          <rect x="5" y="2" width="14" height="20" rx="2" ry="2" />
-          <line x1="12" y1="18" x2="12.01" y2="18" strokeWidth="4" />
-        </svg>
-        <span className="absolute right-14 bg-slate-900 text-white text-[11px] font-bold px-3 py-1.5 rounded-xl border border-slate-800 shadow-md whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
-          📱 Open on Phone / Desktop Mode Helper
-        </span>
-      </button>
-    </div>
-
-    {showPhoneSyncModal && renderPhoneSyncModal()}
   </div>
 );
 }
