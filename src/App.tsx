@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { Suspense, lazy, useState, useEffect } from 'react';
 import {
   Activity,
   Briefcase,
@@ -39,16 +39,17 @@ import {
   FinancialEntry
 } from './types';
 
-import WelcomeOverview from './components/WelcomeOverview';
-import PatientPortal from './components/PatientPortal';
-import MedicalStaffPortal from './components/MedicalStaffPortal';
-import ResourcePlanner from './components/ResourcePlanner';
-import DatabaseAuditing from './components/DatabaseAuditing';
 import LoginScreen from './components/LoginScreen';
-import UserProfileSection from './components/UserProfileSection';
-import DirectorDashboard from './components/DirectorDashboard';
-import StaffPortal from './components/StaffPortal';
 import { getDayOnWebsite, getTodayIsoDate, getUserInitials } from './utils/profileImage';
+
+const WelcomeOverview = lazy(() => import('./components/WelcomeOverview'));
+const PatientPortal = lazy(() => import('./components/PatientPortal'));
+const MedicalStaffPortal = lazy(() => import('./components/MedicalStaffPortal'));
+const ResourcePlanner = lazy(() => import('./components/ResourcePlanner'));
+const DatabaseAuditing = lazy(() => import('./components/DatabaseAuditing'));
+const UserProfileSection = lazy(() => import('./components/UserProfileSection'));
+const DirectorDashboard = lazy(() => import('./components/DirectorDashboard'));
+const StaffPortal = lazy(() => import('./components/StaffPortal'));
 
 function safeStorageGet(key: string): string | null {
   try {
@@ -456,8 +457,10 @@ export default function App() {
   };
 
   useEffect(() => {
-    fetchAllData();
-  }, []);
+    if (isAuthenticated) {
+      fetchAllData();
+    }
+  }, [isAuthenticated]);
 
   // Handle temporary alert display
   const triggerSuccessAlert = (msg: string) => {
@@ -1842,7 +1845,6 @@ export default function App() {
             persistLocalUserRecord(enrichedUser);
             triggerSuccessAlert(`Welcome, ${enrichedUser.name}! Day ${getDayOnWebsite(enrichedUser.joinedAt)} on CareFlow.`);
             void fetch(`/api/users/${encodeURIComponent(enrichedUser.id)}/visit`, { method: 'POST' }).catch(() => {});
-            void fetchAllData();
           }}
         />
 
@@ -2135,6 +2137,16 @@ export default function App() {
 
       {/* --- Main Dashboard Container --- */}
       <main className="flex-grow min-w-0 max-w-7xl w-full mx-auto px-3 py-4 sm:p-6 lg:p-8 space-y-6 sm:space-y-8">
+        <Suspense
+          fallback={
+            <div role="status" aria-live="polite" className="min-h-[320px] flex items-center justify-center">
+              <div className="text-center space-y-3">
+                <div aria-hidden="true" className="h-8 w-8 mx-auto rounded-full border-3 border-slate-200 border-t-indigo-600 animate-spin" />
+                <p className="text-sm font-semibold text-slate-600">Loading portal...</p>
+              </div>
+            </div>
+          }
+        >
         {activeTab === 'overview' && (
           <WelcomeOverview
             patients={patients}
@@ -2317,6 +2329,7 @@ export default function App() {
             onAddDailyActivity={handleAddDailyActivity}
           />
         )}
+        </Suspense>
       </main>
 
       {/* --- Main Dashboard Footer --- */}

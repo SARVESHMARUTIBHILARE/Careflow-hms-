@@ -46,7 +46,7 @@ class AppErrorBoundary extends Component<{ children: ReactNode }, ErrorBoundaryS
 if (typeof window !== 'undefined') {
   window.addEventListener('unhandledrejection', (event) => {
     if (event.reason && (
-      event.reason.message?.includes('WebSocket') || 
+      event.reason.message?.includes('WebSocket') ||
       event.reason.message?.includes('websocket') ||
       event.reason.toString().includes('WebSocket')
     )) {
@@ -57,7 +57,7 @@ if (typeof window !== 'undefined') {
 
   window.addEventListener('error', (event) => {
     if (event.message && (
-      event.message.includes('WebSocket') || 
+      event.message.includes('WebSocket') ||
       event.message.includes('websocket')
     )) {
       event.preventDefault();
@@ -66,11 +66,27 @@ if (typeof window !== 'undefined') {
   });
 }
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <AppErrorBoundary>
-      <App />
-    </AppErrorBoundary>
-  </StrictMode>,
-);
+function waitForAsyncStylesheet(): Promise<void> {
+  if (typeof document === 'undefined') return Promise.resolve();
+  const link = document.querySelector<HTMLLinkElement>('link[data-cf-css]');
+  if (!link || link.rel === 'stylesheet' || link.sheet) return Promise.resolve();
+  return new Promise((resolve) => {
+    const done = () => {
+      clearTimeout(timer);
+      resolve();
+    };
+    const timer = window.setTimeout(done, 1500);
+    link.addEventListener('load', done, { once: true });
+    link.addEventListener('error', done, { once: true });
+  });
+}
 
+void waitForAsyncStylesheet().then(() => {
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <AppErrorBoundary>
+        <App />
+      </AppErrorBoundary>
+    </StrictMode>,
+  );
+});

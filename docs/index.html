@@ -17,20 +17,63 @@
         }
       })();
     </script>
-    <script type="module" crossorigin src="./assets/index-Do0WCzQL.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-DA0TGOro.css">
+    <style>
+      *,*::before,*::after{box-sizing:border-box}
+      body{margin:0;background:#0f172a;color:#f8fafc;font-family:Inter,system-ui,-apple-system,sans-serif}
+      @keyframes cf-spin{to{transform:rotate(360deg)}}
+      .cf-shell{width:100%;min-height:100dvh;background:radial-gradient(ellipse at top,rgba(49,46,129,.4),#020617,#020617);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:24px 12px}
+      .cf-main{width:100%;max-width:32rem;display:flex;flex-direction:column;gap:24px}
+      .cf-head{text-align:center}
+      .cf-logo{margin:0 auto 8px;display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:16px;padding:2px;background:linear-gradient(to top right,#6366f1,#a855f7,#ec4899);box-shadow:0 10px 15px -3px rgba(99,102,241,.2)}
+      .cf-logo-in{width:100%;height:100%;background:#020617;border-radius:14px;display:flex;align-items:center;justify-content:center}
+      .cf-title{margin:0;font-size:30px;line-height:36px;font-weight:900;letter-spacing:-.025em;color:#fff}
+      .cf-hms{background:linear-gradient(to right,#a5b4fc,#f9a8d4);-webkit-background-clip:text;background-clip:text;color:transparent}
+      .cf-sub{margin:4px 0 0;font-size:12px;line-height:16px;color:#cbd5e1;font-weight:600;letter-spacing:.05em;text-transform:uppercase}
+      .cf-card{background:rgba(2,6,23,.8);border:1px solid rgba(30,41,59,.8);border-radius:16px;padding:24px;box-shadow:0 25px 50px -12px rgba(0,0,0,.25);min-height:360px}
+      .cf-bar{border-bottom:1px solid #1e293b;padding-bottom:12px;margin-bottom:16px;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#e2e8f0}
+      .cf-lbl{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#cbd5e1;margin:0 0 6px}
+      .cf-fld{height:38px;border-radius:12px;background:#0f172a;border:1px solid #1e293b;margin-bottom:16px}
+      .cf-btn{height:36px;border-radius:12px;background:linear-gradient(to right,#4f46e5,#4338ca);display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;font-weight:700;color:#fff}
+      .cf-spin{width:14px;height:14px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:cf-spin .8s linear infinite}
+      .cf-foot{text-align:center;font-size:11px;line-height:16px;color:#cbd5e1;font-weight:600;padding:10px;border-radius:12px;border:1px solid rgba(30,41,59,.4);background:rgba(2,6,23,.2)}
+      @media(min-width:768px){.cf-card{padding:32px}}
+    </style>
+    <script type="module" crossorigin src="./assets/index-Cfu4PN_e.js"></script>
+    <link rel="preload" as="style" crossorigin href="./assets/index-DnqMAjR0.css" data-cf-css onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" crossorigin href="./assets/index-DnqMAjR0.css"></noscript>
+      <link rel="preload" as="font" type="font/woff2" href="./assets/inter-latin-wght-normal-CKz6SPC4.woff2" crossorigin>
   </head>
-  <body style="margin:0;background:#0f172a;color:#f8fafc;font-family:system-ui,-apple-system,sans-serif;">
+  <body>
     <div id="root">
-      <main id="careflow-boot" style="min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px;background:#0f172a;">
-        <div role="status" aria-live="polite" style="text-align:center;max-width:320px;">
-          <div aria-hidden="true" style="width:40px;height:40px;margin:0 auto 14px;border:3px solid rgba(148,163,184,0.28);border-top-color:#6366f1;border-radius:50%;animation:cf-spin 0.8s linear infinite;"></div>
-          <h1 style="margin:0;font-size:17px;font-weight:700;letter-spacing:-0.01em;color:#f8fafc;">CareFlow HMS</h1>
-          <div style="margin-top:6px;font-size:13px;color:#cbd5e1;">Loading hospital portals...</div>
-        </div>
-      </main>
+      <div id="careflow-boot" class="cf-shell">
+        <main class="cf-main">
+          <div class="cf-head">
+            <div class="cf-logo" aria-hidden="true">
+              <div class="cf-logo-in">
+                <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" stroke="#ec4899" stroke-width="2" />
+                  <path d="M12 6v12M6 12h12" stroke="#818cf8" stroke-width="3" />
+                </svg>
+              </div>
+            </div>
+            <h1 class="cf-title">CareFlow <span class="cf-hms">HMS</span></h1>
+            <p class="cf-sub">Secure Hospital Management &amp; Core Federated Portals</p>
+          </div>
+          <div class="cf-card" role="status" aria-live="polite">
+            <div class="cf-bar">Authentication Protection</div>
+            <div class="cf-lbl">Email ID or Username</div>
+            <div class="cf-fld"></div>
+            <div class="cf-lbl">Security Password</div>
+            <div class="cf-fld"></div>
+            <div class="cf-btn">
+              <span class="cf-spin" aria-hidden="true"></span>
+              <span>Loading secure portal...</span>
+            </div>
+          </div>
+          <div class="cf-foot">CareFlow secure logins are matched in real time with our active PostgreSQL &amp; Local SQLite databanks.</div>
+        </main>
+      </div>
     </div>
-    <style>@keyframes cf-spin{to{transform:rotate(360deg)}}</style>
     <script>
       (function () {
         var lastBootError = '';
@@ -146,4 +189,3 @@
     </script>
   </body>
 </html>
-

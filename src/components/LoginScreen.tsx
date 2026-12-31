@@ -34,6 +34,18 @@ const LOCAL_PATIENTS_KEY = 'careflow_local_patients';
 const LOCAL_DOCTORS_KEY = 'careflow_local_doctors';
 const LOCAL_STAFF_KEY = 'careflow_local_staff';
 
+const DEFAULT_SAMPLE_DOCTORS: Doctor[] = [
+  { id: 'd-jenkins', name: 'Dr. Sarah Jenkins', email: 's.jenkins@careflow.org', department: 'Cardiology', specialization: 'Interventional Cardiology & Electrophysiology', availability: [], slots: [] },
+  { id: 'd-chen', name: 'Dr. Marcus Chen', email: 'm.chen@careflow.org', department: 'Pediatrics', specialization: 'Pediatric Allergy & Immunology', availability: [], slots: [] },
+  { id: 'd-rostova', name: 'Dr. Elena Rostova', email: 'e.rostova@careflow.org', department: 'Neurology', specialization: 'Cognitive Neurology & Epilepsy Care', availability: [], slots: [] },
+];
+
+const DEFAULT_SAMPLE_PATIENTS: Patient[] = [
+  { id: 'p-101', name: 'Sarah Miller', email: 'sarah.m@example.com', phone: '', age: 34, gender: 'Female', bloodType: 'O+', allergies: [], medicalHistory: [], prescriptions: [] },
+  { id: 'p-102', name: 'Michael Chang', email: 'm.chang@example.com', phone: '', age: 41, gender: 'Male', bloodType: 'A+', allergies: [], medicalHistory: [], prescriptions: [] },
+  { id: 'p-103', name: 'Emily Watson', email: 'emily.w@example.com', phone: '', age: 29, gender: 'Female', bloodType: 'B+', allergies: [], medicalHistory: [], prescriptions: [] },
+];
+
 function readLocalList<T>(key: string): T[] {
   try {
     const raw = window.localStorage.getItem(key);
@@ -116,9 +128,11 @@ export default function LoginScreen({ doctors, patients, onLoginSuccess }: Login
   const [oauthName, setOauthName] = useState('');
   const [oauthRole, setOauthRole] = useState<'patient' | 'doctor'>('patient');
 
-  // Find some sample accounts to display as suggestions
-  const sampleDoctor = doctors.find(d => d.id === 'd-jenkins') || doctors[0];
-  const samplePatient = patients.find(p => p.id === 'p-101') || patients[0];
+  // Use passed lists or lightweight inline preview items so login never waits for db.json
+  const effectiveDoctors = doctors.length > 0 ? doctors : DEFAULT_SAMPLE_DOCTORS;
+  const effectivePatients = patients.length > 0 ? patients : DEFAULT_SAMPLE_PATIENTS;
+  const sampleDoctor = effectiveDoctors.find(d => d.id === 'd-jenkins') || effectiveDoctors[0];
+  const samplePatient = effectivePatients.find(p => p.id === 'p-101') || effectivePatients[0];
 
   const handleLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -241,8 +255,20 @@ export default function LoginScreen({ doctors, patients, onLoginSuccess }: Login
           password === 'patient1' ||
           password === 'drjenkins';
 
-        const allDoctors = [...doctors, ...readLocalList<Doctor>(LOCAL_DOCTORS_KEY)];
-        const allPatients = [...patients, ...readLocalList<Patient>(LOCAL_PATIENTS_KEY)];
+        let sourceDoctors = effectiveDoctors;
+        let sourcePatients = effectivePatients;
+        if (doctors.length === 0 && patients.length === 0) {
+          try {
+            const dbMod = await import('../../data/db.json');
+            const staticDb: any = dbMod.default || dbMod;
+            if (Array.isArray(staticDb.doctors) && staticDb.doctors.length > 0) sourceDoctors = staticDb.doctors;
+            if (Array.isArray(staticDb.patients) && staticDb.patients.length > 0) sourcePatients = staticDb.patients;
+          } catch {
+            // Keep inline preview records if dynamic chunk is unavailable
+          }
+        }
+        const allDoctors = [...sourceDoctors, ...readLocalList<Doctor>(LOCAL_DOCTORS_KEY)];
+        const allPatients = [...sourcePatients, ...readLocalList<Patient>(LOCAL_PATIENTS_KEY)];
 
         const doc = allDoctors.find(
           (d) =>
@@ -1222,7 +1248,7 @@ export default function LoginScreen({ doctors, patients, onLoginSuccess }: Login
                       <span className="text-[9px] bg-indigo-950 text-indigo-200 font-extrabold px-1.5 py-0.5 rounded border border-indigo-800 group-hover:bg-indigo-600 group-hover:text-white transition">Fill</span>
                     </button>
                   )}
-                  {doctors.slice(1, 3).map(doc => (
+                  {effectiveDoctors.slice(1, 3).map(doc => (
                     <button
                       key={doc.id}
                       type="button"
@@ -1256,7 +1282,7 @@ export default function LoginScreen({ doctors, patients, onLoginSuccess }: Login
                       <span className="text-[9px] bg-indigo-950 text-indigo-200 font-extrabold px-1.5 py-0.5 rounded border border-indigo-800 group-hover:bg-indigo-600 group-hover:text-white transition">Fill</span>
                     </button>
                   )}
-                  {patients.slice(1, 3).map(pat => (
+                  {effectivePatients.slice(1, 3).map(pat => (
                     <button
                       key={pat.id}
                       type="button"
