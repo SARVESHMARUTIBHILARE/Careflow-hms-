@@ -1,0 +1,5 @@
+
+User-agent: *
+Allow: /
+
+Sitemap: https://sarveshmarutibhilare.github.io/Careflow-hms-/sitemap.xml
