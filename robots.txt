@@ -2,4 +2,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://sarveshmarutibhilare.github.io/Careflow-hms-/sitemap (1).xml
+Sitemap: https://sarveshmarutibhilare.github.io/Careflow-hms-/sitemap.xml
