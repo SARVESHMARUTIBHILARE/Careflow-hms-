@@ -209,16 +209,16 @@ export default function HospitalDirectory({
         </div>
 
         {/* Counts Card */}
-        <div className="flex gap-4 font-sans text-xs bg-slate-50 p-3 rounded-xl border border-slate-150">
+        <div className="flex flex-wrap gap-3 sm:gap-4 font-sans text-xs bg-slate-50 p-3 rounded-xl border border-slate-150 shrink-0">
           <div>
             <span className="text-slate-400 block font-bold uppercase tracking-wider text-[9px]">Doctors On Duty</span>
             <span className="text-slate-900 font-black text-sm">{doctors.length}</span>
           </div>
-          <div className="border-l border-slate-200 pl-4">
+          <div className="border-l border-slate-200 pl-3 sm:pl-4">
             <span className="text-slate-400 block font-bold uppercase tracking-wider text-[9px]">Patients Enrolled</span>
             <span className="text-slate-900 font-black text-sm">{patients.length}</span>
           </div>
-          <div className="border-l border-slate-200 pl-4">
+          <div className="border-l border-slate-200 pl-3 sm:pl-4">
             <span className="text-slate-400 block font-bold uppercase tracking-wider text-[9px]">Total Records</span>
             <span className="text-indigo-600 font-black text-sm">{canViewPatientDetails ? doctors.length + patients.length : doctors.length}</span>
           </div>
@@ -226,8 +226,8 @@ export default function HospitalDirectory({
       </div>
 
       {/* Filter and Search Controls */}
-      <div className="flex flex-col sm:flex-row gap-3 items-center justify-between bg-slate-50 p-4 rounded-xl border border-slate-200">
-        <div className="flex gap-1.5 p-1 bg-white rounded-lg border border-slate-200 w-full sm:w-auto shadow-inner">
+      <div className="flex flex-col lg:flex-row gap-3 lg:items-center justify-between bg-slate-50 p-3 sm:p-4 rounded-xl border border-slate-200">
+        <div className="flex flex-wrap gap-1.5 p-1 bg-white rounded-lg border border-slate-200 w-full lg:w-auto shadow-inner">
           <button
             onClick={() => handleFilterChange('all')}
             className={`text-xs px-3.5 py-1.5 rounded-md font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
@@ -263,8 +263,8 @@ export default function HospitalDirectory({
         </div>
 
         {/* Live Search & Export */}
-        <div className="flex flex-col sm:flex-row gap-2.5 w-full sm:w-auto items-center">
-          <div className="relative w-full sm:w-80">
+        <div className="flex flex-col sm:flex-row gap-2.5 w-full lg:w-auto items-stretch sm:items-center">
+          <div className="relative w-full sm:flex-1 lg:w-72">
             <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
             <input
               type="text"
@@ -293,28 +293,28 @@ export default function HospitalDirectory({
             return (
               <div
                 key={item.id}
-                className="group bg-white rounded-xl border border-slate-200 hover:border-indigo-400 p-3.5 transition-all flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm"
+                className="group bg-white rounded-xl border border-slate-200 hover:border-indigo-400 p-3.5 transition-all grid grid-cols-1 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,0.9fr)_minmax(0,1.2fr)_minmax(0,0.8fr)_auto] lg:items-center gap-3 lg:gap-4 shadow-sm"
               >
                 {/* 1. Name and Avatar Badge */}
-                <div className="flex items-center gap-3 min-w-[200px]">
+                <div className="flex items-center gap-3 min-w-0">
                   <div className={`p-2 rounded-lg shrink-0 ${
                     isDoctor ? 'bg-indigo-50 text-indigo-600' : 'bg-emerald-50 text-emerald-600'
                   }`}>
                     {isDoctor ? <User className="h-4.5 w-4.5" /> : <Heart className="h-4.5 w-4.5" />}
                   </div>
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <h3 className="font-extrabold text-sm text-slate-900 group-hover:text-indigo-600 transition-colors">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <h3 className="font-extrabold text-sm text-slate-900 group-hover:text-indigo-600 transition-colors truncate">
                         {item.name}
                       </h3>
-                      <span className={`text-[9px] font-black px-1.5 py-0.2 rounded-md uppercase tracking-wider ${
+                      <span className={`text-[9px] font-black px-1.5 py-0.2 rounded-md uppercase tracking-wider shrink-0 ${
                         isDoctor ? 'bg-indigo-50 text-indigo-700 border border-indigo-100' : 'bg-emerald-50 text-emerald-700 border border-emerald-100'
                       }`}>
                         {item.role}
                       </span>
                     </div>
-                    <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500 mt-0.5">
-                      <span>{item.subText}</span>
+                    <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-slate-500 mt-0.5">
+                      <span className="truncate">{item.subText}</span>
                       <span className="text-slate-300">•</span>
                       <span className="font-mono text-[10px] text-slate-400 font-bold">{item.id}</span>
                     </div>
@@ -322,27 +322,27 @@ export default function HospitalDirectory({
                 </div>
 
                 {/* 2. System Role Key / Dept Key */}
-                <div className="text-xs font-medium text-slate-600 min-w-[150px] md:text-center">
+                <div className="text-xs font-medium text-slate-600 min-w-0 lg:text-center">
                   <span className="text-[10px] text-slate-400 font-bold uppercase block tracking-wider">Role / Dept Key</span>
-                  <span className="text-slate-800 font-bold">{item.badgeText}</span>
+                  <span className="text-slate-800 font-bold break-words">{item.badgeText}</span>
                 </div>
 
                 {/* 3. Credentials (Email) */}
-                <div className="text-xs font-medium text-slate-600 min-w-[180px]">
+                <div className="text-xs font-medium text-slate-600 min-w-0">
                   <span className="text-[10px] text-slate-400 font-bold uppercase block tracking-wider">Contact E-Mail</span>
-                  <span className="text-slate-700 font-semibold truncate block max-w-[180px]" title={item.email}>{item.email}</span>
+                  <span className="text-slate-700 font-semibold truncate block" title={item.email}>{item.email}</span>
                 </div>
 
                 {/* 4. Login Credentials */}
-                <div className="text-xs min-w-[120px] md:text-center">
+                <div className="text-xs min-w-0 lg:text-center">
                   <span className="text-[10px] text-slate-400 font-bold uppercase block tracking-wider">Login ID</span>
-                  <span className="font-mono font-black text-indigo-700 text-xs bg-indigo-50 border border-indigo-100/50 px-2 py-0.5 rounded">
+                  <span className="font-mono font-black text-indigo-700 text-xs bg-indigo-50 border border-indigo-100/50 px-2 py-0.5 rounded inline-block max-w-full truncate">
                     {item.username}
                   </span>
                 </div>
 
                 {/* 5. Impersonate Button */}
-                <div className="shrink-0 flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2 lg:justify-end">
                   {!isDoctor && onSelectPatient && (
                     <button
                       onClick={() => onSelectPatient(item.id)}

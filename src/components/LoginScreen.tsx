@@ -620,7 +620,7 @@ export default function LoginScreen({ doctors, patients, onLoginSuccess }: Login
   };
 
   return (
-    <div id="login-container" className="min-h-screen bg-slate-900 flex flex-col justify-center items-center px-4 py-8 relative overflow-hidden font-sans select-none">
+    <div id="login-container" className="w-full min-h-[100dvh] bg-slate-900 flex flex-col justify-center items-center px-3 sm:px-4 py-6 sm:py-8 relative overflow-x-clip overflow-y-auto font-sans select-none">
       {/* Immersive futuristic background effects */}
       <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-900/40 via-slate-950 to-slate-950 pointer-events-none z-0"></div>
       <div className="absolute top-[-10%] right-[-10%] w-[50vw] h-[50vw] rounded-full bg-indigo-500/5 blur-[120px] pointer-events-none"></div>

@@ -1831,11 +1831,11 @@ export default function App() {
   }
 
   return (
-    <div className="relative">
-      <div id="careflow-app" className="min-h-screen bg-slate-50 text-slate-800 flex flex-col font-sans antialiased">
+    <div className="relative w-full">
+      <div id="careflow-app" className="w-full min-h-[100dvh] overflow-x-clip bg-slate-50 text-slate-800 flex flex-col font-sans antialiased">
       {/* --- Brand Top Header --- */}
-      <header id="main-header" className="bg-white/95 backdrop-blur-sm border-b border-slate-200 sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-16 py-2.5 flex flex-wrap lg:flex-nowrap items-center justify-between gap-3">
+      <header id="main-header" className="w-full bg-white/95 backdrop-blur-sm border-b border-slate-200 sticky top-0 z-50">
+        <div className="w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 min-h-16 py-2.5 flex flex-wrap lg:flex-nowrap items-center justify-between gap-2.5 sm:gap-3">
           {/* Brand */}
           <button
             type="button"
@@ -1941,13 +1941,13 @@ export default function App() {
         </div>
       </header>
 
-      {/* --- Top Sub-Navigation Menu (Strictly Role-Based) --- */}
-      <nav id="main-tabs" className="bg-white border-b border-slate-200 px-4 shadow-sm">
-        <div className="max-w-7xl mx-auto flex items-center gap-2 overflow-x-auto py-3 scrollbar-thin">
+      {/* --- Top Sub-Navigation Menu --- */}
+      <nav id="main-tabs" className="w-full bg-white border-b border-slate-200 px-3 sm:px-6 lg:px-8 shadow-sm">
+        <div className="w-full max-w-7xl mx-auto flex items-center lg:flex-wrap lg:justify-center gap-1.5 sm:gap-2 overflow-x-auto lg:overflow-visible py-2.5 scrollbar-thin">
           <button
             id="tab-btn-overview"
             onClick={() => setActiveTab('overview')}
-            className={`flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition-all cursor-pointer ${
+            className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs sm:text-[13px] font-bold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
               activeTab === 'overview'
                 ? 'bg-amber-50/70 text-amber-900 border border-amber-100 shadow-sm shadow-amber-50/50'
                 : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50 border border-transparent'
@@ -1966,7 +1966,7 @@ export default function App() {
           <button
             id="tab-btn-patient"
             onClick={() => setActiveTab('patient')}
-            className={`flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition-all cursor-pointer ${
+            className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs sm:text-[13px] font-bold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
               activeTab === 'patient'
                 ? 'bg-indigo-50/70 text-indigo-900 border border-indigo-100 shadow-sm shadow-indigo-50/50'
                 : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50 border border-transparent'
@@ -1985,7 +1985,7 @@ export default function App() {
           <button
             id="tab-btn-doctor"
             onClick={() => setActiveTab('staff')}
-            className={`flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition-all cursor-pointer ${
+            className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs sm:text-[13px] font-bold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
               activeTab === 'staff'
                 ? 'bg-emerald-50/70 text-emerald-900 border border-emerald-100 shadow-sm shadow-emerald-50/50'
                 : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50 border border-transparent'
@@ -2004,7 +2004,7 @@ export default function App() {
           <button
             id="tab-btn-staff-portal"
             onClick={() => setActiveTab('staffPortal')}
-            className={`flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition-all cursor-pointer ${
+            className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs sm:text-[13px] font-bold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
               activeTab === 'staffPortal'
                 ? 'bg-teal-50/80 text-teal-900 border border-teal-100 shadow-sm shadow-teal-50/50'
                 : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50 border border-transparent'
@@ -2023,7 +2023,7 @@ export default function App() {
           <button
             id="tab-btn-director"
             onClick={() => setActiveTab('director')}
-            className={`flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition-all cursor-pointer ${
+            className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs sm:text-[13px] font-bold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
               activeTab === 'director'
                 ? 'bg-amber-50/80 text-amber-900 border border-amber-200 shadow-sm shadow-amber-50/50'
                 : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50 border border-transparent'
@@ -2042,7 +2042,7 @@ export default function App() {
           <button
             id="tab-btn-planner"
             onClick={() => setActiveTab('planner')}
-            className={`flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition-all cursor-pointer ${
+            className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs sm:text-[13px] font-bold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
               activeTab === 'planner'
                 ? 'bg-violet-50/70 text-violet-900 border border-violet-100 shadow-sm shadow-violet-50/50'
                 : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50 border border-transparent'
@@ -2061,7 +2061,7 @@ export default function App() {
           <button
             id="tab-btn-database"
             onClick={() => setActiveTab('database')}
-            className={`flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition-all cursor-pointer ${
+            className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs sm:text-[13px] font-bold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
               activeTab === 'database'
                 ? 'bg-rose-50/70 text-rose-900 border border-rose-100 shadow-sm shadow-rose-50/50'
                 : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50 border border-transparent'
@@ -2080,7 +2080,7 @@ export default function App() {
           <button
             id="tab-btn-profile"
             onClick={() => setActiveTab('profile')}
-            className={`flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition-all cursor-pointer ${
+            className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs sm:text-[13px] font-bold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
               activeTab === 'profile'
                 ? 'bg-sky-50/80 text-sky-900 border border-sky-100 shadow-sm shadow-sky-50/50'
                 : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50 border border-transparent'
@@ -2113,7 +2113,7 @@ export default function App() {
       )}
 
       {/* --- Main Dashboard Container --- */}
-      <main className="flex-grow max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-8">
+      <main className="flex-grow min-w-0 max-w-7xl w-full mx-auto px-3 py-4 sm:p-6 lg:p-8 space-y-6 sm:space-y-8">
         {activeTab === 'overview' && (
           <WelcomeOverview
             patients={patients}
