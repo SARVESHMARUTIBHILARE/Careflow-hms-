@@ -8,6 +8,15 @@
     <meta name="description" content="An interactive resource planning dashboard and secure dual-portal system for patients and medical staff, featuring a visual database audit log and integrated intelligent planning assistant." />
     <meta property="og:title" content="CareFlow: Hospital Management & Planning" />
     <meta property="og:description" content="An interactive resource planning dashboard and secure dual-portal system for patients and medical staff, featuring a visual database audit log and integrated intelligent planning assistant." />
+    <script>
+      (function () {
+        var p = location.pathname;
+        var last = p.split('/').pop() || '';
+        if (p !== '/' && !p.endsWith('/') && last.indexOf('.') === -1) {
+          location.replace(p + '/' + location.search + location.hash);
+        }
+      })();
+    </script>
   </head>
   <body style="margin:0;background:#0f172a;color:#f8fafc;font-family:system-ui,-apple-system,sans-serif;">
     <div id="root">
