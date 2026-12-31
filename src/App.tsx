@@ -344,7 +344,50 @@ export default function App() {
     return readLocalList<T>(fallbackKey);
   };
 
+  const loadStaticSnapshot = async () => {
+    const staticDbModule = await import('../data/db.json');
+    const staticDb: any = staticDbModule.default || staticDbModule;
+    const localPatients = readLocalList<Patient>('careflow_local_patients');
+    const localDoctors = readLocalList<Doctor>('careflow_local_doctors');
+    const localStaff = readLocalList<StaffMember>(LOCAL_STAFF_KEY);
+    const fallbackPatients = [...localPatients, ...(Array.isArray(staticDb.patients) ? staticDb.patients : [])];
+    const fallbackDoctors = [...localDoctors, ...(Array.isArray(staticDb.doctors) ? staticDb.doctors : [])];
+    setPatients(fallbackPatients);
+    setDoctors(fallbackDoctors);
+    setAppointments(Array.isArray(staticDb.appointments) ? staticDb.appointments : []);
+    setDepartments(Array.isArray(staticDb.departments) ? staticDb.departments : []);
+    setResources(Array.isArray(staticDb.resources) ? staticDb.resources : []);
+    setAuditLogs(Array.isArray(staticDb.audit_logs) ? staticDb.audit_logs : []);
+    setDepartmentRegistrations(readLocalList<DepartmentRegistration>(DEPT_REGS_STORAGE_KEY));
+    setDailyActivities(readLocalList<DailyActivity>(DAILY_ACTIVITIES_STORAGE_KEY));
+    if (localStaff.length > 0) setStaffMembers(localStaff);
+    const localAccounts = readLocalList<any>(LOCAL_USERS_KEY).map((acc: any) => acc?.user).filter(Boolean);
+    const staticUsers = Array.isArray(staticDb.users) ? staticDb.users.map(({ password: _pw, ...u }: any) => u) : [];
+    const mergedMap = new Map<string, AppUser>();
+    [...localAccounts, ...staticUsers].forEach((u: AppUser) => {
+      if (u && u.id) mergedMap.set(u.id, u);
+    });
+    setAllUsers(Array.from(mergedMap.values()));
+    if (fallbackDoctors.length > 0 && !selectedDoctorId) {
+      setSelectedDoctorId(fallbackDoctors[0].id);
+    }
+  };
+
   const fetchAllData = async () => {
+    const isGitHubPages = typeof window !== 'undefined' && /\.github\.io$/i.test(window.location.hostname);
+    if (isGitHubPages) {
+      try {
+        setIsLoading(true);
+        await loadStaticSnapshot();
+      } catch (fallbackErr) {
+        console.error('Failed to load bundled static data snapshot:', fallbackErr);
+        setErrorMessage('Could not load hospital database records.');
+      } finally {
+        setIsLoading(false);
+      }
+      return;
+    }
+
     try {
       setIsLoading(true);
       const [resPatients, resDoctors, resAppointments, resDepts, resResources, resLogs, resDeptRegs, resActivities, resStaff] = await Promise.all([
@@ -402,30 +445,7 @@ export default function App() {
     } catch (err) {
       console.warn('Backend API unavailable, loading bundled static snapshot:', err);
       try {
-        const staticDbModule = await import('../data/db.json');
-        const staticDb: any = staticDbModule.default || staticDbModule;
-        const localPatients = readLocalList<Patient>('careflow_local_patients');
-        const localDoctors = readLocalList<Doctor>('careflow_local_doctors');
-        const fallbackPatients = [...localPatients, ...(Array.isArray(staticDb.patients) ? staticDb.patients : [])];
-        const fallbackDoctors = [...localDoctors, ...(Array.isArray(staticDb.doctors) ? staticDb.doctors : [])];
-        setPatients(fallbackPatients);
-        setDoctors(fallbackDoctors);
-        setAppointments(Array.isArray(staticDb.appointments) ? staticDb.appointments : []);
-        setDepartments(Array.isArray(staticDb.departments) ? staticDb.departments : []);
-        setResources(Array.isArray(staticDb.resources) ? staticDb.resources : []);
-        setAuditLogs(Array.isArray(staticDb.audit_logs) ? staticDb.audit_logs : []);
-        setDepartmentRegistrations(readLocalList<DepartmentRegistration>(DEPT_REGS_STORAGE_KEY));
-        setDailyActivities(readLocalList<DailyActivity>(DAILY_ACTIVITIES_STORAGE_KEY));
-        const localAccounts = readLocalList<any>(LOCAL_USERS_KEY).map((acc: any) => acc?.user).filter(Boolean);
-        const staticUsers = Array.isArray(staticDb.users) ? staticDb.users.map(({ password: _pw, ...u }: any) => u) : [];
-        const mergedMap = new Map<string, AppUser>();
-        [...localAccounts, ...staticUsers].forEach((u: AppUser) => {
-          if (u && u.id) mergedMap.set(u.id, u);
-        });
-        setAllUsers(Array.from(mergedMap.values()));
-        if (fallbackDoctors.length > 0 && !selectedDoctorId) {
-          setSelectedDoctorId(fallbackDoctors[0].id);
-        }
+        await loadStaticSnapshot();
       } catch (fallbackErr) {
         console.error('Failed to load bundled static data fallback:', fallbackErr);
         setErrorMessage('Could not load hospital database records.');

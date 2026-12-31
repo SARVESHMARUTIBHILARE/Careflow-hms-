@@ -128,14 +128,21 @@ export default function DatabaseAuditing({
   const [err, setErr] = useState('');
 
   const fetchDbStatus = async () => {
+    if (typeof window !== 'undefined' && /\.github\.io$/i.test(window.location.hostname)) {
+      return;
+    }
     try {
       const res = await fetch('/api/security/database/status');
+      const contentType = res.headers.get('content-type') || '';
+      if (!res.ok || !contentType.includes('application/json')) {
+        return;
+      }
       const data = await res.json();
       if (data.success) {
         setDbStatus(data);
       }
-    } catch (e) {
-      console.error('Failed to fetch db status:', e);
+    } catch {
+      // Static hosting or backend offline — leave dbStatus empty without noisy console errors
     }
   };
 

@@ -8,35 +8,37 @@
     <meta name="description" content="An interactive resource planning dashboard and secure dual-portal system for patients and medical staff, featuring a visual database audit log and integrated intelligent planning assistant." />
     <meta property="og:title" content="CareFlow: Hospital Management & Planning" />
     <meta property="og:description" content="An interactive resource planning dashboard and secure dual-portal system for patients and medical staff, featuring a visual database audit log and integrated intelligent planning assistant." />
-    <script type="module" crossorigin src="./assets/index-C46qIgfO.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-DQVhPYon.css">
+    <script type="module" crossorigin src="./assets/index-DtLbjRYP.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Bart5RcQ.css">
   </head>
-  <body>
-    <div id="root"></div>
+  <body style="margin:0;background:#0f172a;color:#f8fafc;font-family:system-ui,-apple-system,sans-serif;">
+    <div id="root">
+      <div id="careflow-boot" style="min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px;background:#0f172a;">
+        <div style="text-align:center;max-width:320px;">
+          <div style="width:40px;height:40px;margin:0 auto 14px;border:3px solid rgba(148,163,184,0.28);border-top-color:#6366f1;border-radius:50%;animation:cf-spin 0.8s linear infinite;"></div>
+          <div style="font-size:17px;font-weight:700;letter-spacing:-0.01em;color:#f8fafc;">CareFlow HMS</div>
+          <div style="margin-top:6px;font-size:13px;color:#94a3b8;">Loading hospital portals...</div>
+        </div>
+      </div>
+    </div>
+    <style>@keyframes cf-spin{to{transform:rotate(360deg)}}</style>
     <script>
       (function () {
         var lastBootError = '';
-        window.addEventListener('error', function (e) {
-          var msg = (e && e.message) || '';
-          if (msg && msg.toLowerCase().indexOf('websocket') === -1 && !lastBootError) {
-            lastBootError = msg;
-          }
-        });
-        window.addEventListener('unhandledrejection', function (e) {
-          var r = e && e.reason;
-          var msg = (r && (r.message || String(r))) || '';
-          if (msg && msg.toLowerCase().indexOf('websocket') === -1 && !lastBootError) {
-            lastBootError = msg;
-          }
-        });
+        var handledRedirect = false;
+
+        function isStillBooting() {
+          return !!document.getElementById('careflow-boot');
+        }
 
         function showFallback(message, detail) {
           var root = document.getElementById('root');
-          if (!root || root.childElementCount > 0) return;
+          if (!root || !isStillBooting()) return;
+          root.textContent = '';
           var wrap = document.createElement('div');
-          wrap.setAttribute('style', 'min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#f8fafc;font-family:system-ui,-apple-system,sans-serif;color:#0f172a;');
+          wrap.setAttribute('style', 'min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px;background:#f8fafc;font-family:system-ui,-apple-system,sans-serif;color:#0f172a;');
           var card = document.createElement('div');
-          card.setAttribute('style', 'max-width:460px;width:100%;background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:24px;box-shadow:0 4px 16px rgba(15,23,42,.06);');
+          card.setAttribute('style', 'max-width:480px;width:100%;background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:24px;box-shadow:0 4px 16px rgba(15,23,42,.06);');
           var h1 = document.createElement('h1');
           h1.textContent = 'CareFlow could not finish loading';
           h1.setAttribute('style', 'margin:0 0 8px;font-size:18px;font-weight:700;');
@@ -61,39 +63,75 @@
           root.appendChild(wrap);
         }
 
+        function tryRedirectToDocs() {
+          if (handledRedirect) return;
+          var entry = document.querySelector('script[src="/src/main.tsx"]');
+          if (!entry || location.pathname.indexOf('/docs') !== -1) return;
+          handledRedirect = true;
+          var base = location.pathname.replace(/\/index\.html$/, '').replace(/\/$/, '');
+          var target = base + '/docs/';
+          fetch(target + 'index.html', { cache: 'no-store' })
+            .then(function (r) { return r.ok ? r.text() : ''; })
+            .then(function (html) {
+              if (html && html.indexOf('./assets/') !== -1 && isStillBooting()) {
+                location.replace(target + location.search + location.hash);
+                return;
+              }
+              showFallback(
+                'This GitHub Pages site is serving the source folder instead of the built app. In GitHub Settings -> Pages, set Source to "GitHub Actions" or deploy the "/docs" folder on your branch.',
+                lastBootError
+              );
+            })
+            .catch(function () {
+              showFallback(
+                'This GitHub Pages site is serving the source folder instead of the built app. In GitHub Settings -> Pages, set Source to "GitHub Actions" or deploy the "/docs" folder on your branch.',
+                lastBootError
+              );
+            });
+        }
+
+        window.addEventListener('error', function (e) {
+          var target = e && e.target;
+          if (target && target.tagName === 'SCRIPT') {
+            var src = target.getAttribute('src') || '';
+            if (src === '/src/main.tsx') {
+              lastBootError = lastBootError || 'Source entry /src/main.tsx cannot run directly in a static host.';
+              tryRedirectToDocs();
+              return;
+            }
+            if (src.indexOf('./assets/') !== -1 || src.indexOf('/assets/') !== -1) {
+              lastBootError = lastBootError || ('Failed to load script: ' + src);
+              showFallback('A built application script failed to load. Please hard-refresh or redeploy the latest build.', lastBootError);
+              return;
+            }
+          }
+          var msg = (e && e.message) || '';
+          if (msg && msg.toLowerCase().indexOf('websocket') === -1 && !lastBootError) {
+            lastBootError = msg;
+          }
+        }, true);
+
+        window.addEventListener('unhandledrejection', function (e) {
+          var r = e && e.reason;
+          var msg = (r && (r.message || String(r))) || '';
+          if (msg && msg.toLowerCase().indexOf('websocket') === -1 && !lastBootError) {
+            lastBootError = msg;
+          }
+        });
+
         window.addEventListener('load', function () {
           setTimeout(function () {
-            var root = document.getElementById('root');
-            if (!root || root.childElementCount > 0) return;
+            if (!isStillBooting()) return;
             var entry = document.querySelector('script[src="/src/main.tsx"]');
             if (entry && location.pathname.indexOf('/docs') === -1) {
-              var base = location.pathname.replace(/\/index\.html$/, '').replace(/\/$/, '');
-              var target = base + '/docs/';
-              fetch(target + 'index.html')
-                .then(function (r) { return r.ok ? r.text() : ''; })
-                .then(function (html) {
-                  if (html && html.indexOf('./assets/') !== -1 && root.childElementCount === 0) {
-                    location.replace(target);
-                    return;
-                  }
-                  showFallback(
-                    'This GitHub Pages site is serving the source folder instead of the built app. In GitHub Settings → Pages, set Source to "GitHub Actions" or deploy the "/docs" folder on your branch.',
-                    lastBootError
-                  );
-                })
-                .catch(function () {
-                  showFallback(
-                    'This GitHub Pages site is serving the source folder instead of the built app. In GitHub Settings → Pages, set Source to "GitHub Actions" or deploy the "/docs" folder on your branch.',
-                    lastBootError
-                  );
-                });
+              tryRedirectToDocs();
               return;
             }
             showFallback(
               'A script or asset failed to load. Please hard-refresh the page or redeploy the latest build.',
               lastBootError
             );
-          }, 2000);
+          }, 4000);
         });
       })();
     </script>
