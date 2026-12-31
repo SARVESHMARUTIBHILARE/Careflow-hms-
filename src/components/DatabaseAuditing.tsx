@@ -501,7 +501,7 @@ export default function DatabaseAuditing({
                               )}
                               <div className="min-w-0">
                                 <div className="font-bold text-slate-900 truncate">{u.name}</div>
-                                <div className="font-mono text-[10px] text-slate-400">@{u.username} · {u.id}</div>
+                                <div className="font-mono text-[10px] text-slate-600">@{u.username} · {u.id}</div>
                               </div>
                             </div>
                           </td>
@@ -512,7 +512,7 @@ export default function DatabaseAuditing({
                           </td>
                           <td className="p-3">
                             <div className="font-medium text-slate-700">{u.email || `${u.username}@careflow.com`}</div>
-                            {u.phone && <div className="text-[10px] text-slate-400">{u.phone}</div>}
+                            {u.phone && <div className="text-[10px] text-slate-600">{u.phone}</div>}
                           </td>
                           <td className="p-3">
                             <div className="font-semibold text-slate-800">{u.department || '—'}</div>
@@ -520,7 +520,7 @@ export default function DatabaseAuditing({
                           </td>
                           <td className="p-3 whitespace-nowrap">
                             <span className="font-bold text-emerald-700">Day {getDayOnWebsite(u.joinedAt)}</span>
-                            <div className="text-[10px] text-slate-400">
+                            <div className="text-[10px] text-slate-600">
                               {Array.isArray(u.activeDays) ? u.activeDays.length : 1} active day(s)
                             </div>
                           </td>

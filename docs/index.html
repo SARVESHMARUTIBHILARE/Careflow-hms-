@@ -8,18 +8,18 @@
     <meta name="description" content="An interactive resource planning dashboard and secure dual-portal system for patients and medical staff, featuring a visual database audit log and integrated intelligent planning assistant." />
     <meta property="og:title" content="CareFlow: Hospital Management & Planning" />
     <meta property="og:description" content="An interactive resource planning dashboard and secure dual-portal system for patients and medical staff, featuring a visual database audit log and integrated intelligent planning assistant." />
-    <script type="module" crossorigin src="./assets/index-DtLbjRYP.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-Bart5RcQ.css">
+    <script type="module" crossorigin src="./assets/index-Do0WCzQL.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DA0TGOro.css">
   </head>
   <body style="margin:0;background:#0f172a;color:#f8fafc;font-family:system-ui,-apple-system,sans-serif;">
     <div id="root">
-      <div id="careflow-boot" style="min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px;background:#0f172a;">
-        <div style="text-align:center;max-width:320px;">
-          <div style="width:40px;height:40px;margin:0 auto 14px;border:3px solid rgba(148,163,184,0.28);border-top-color:#6366f1;border-radius:50%;animation:cf-spin 0.8s linear infinite;"></div>
-          <div style="font-size:17px;font-weight:700;letter-spacing:-0.01em;color:#f8fafc;">CareFlow HMS</div>
-          <div style="margin-top:6px;font-size:13px;color:#94a3b8;">Loading hospital portals...</div>
+      <main id="careflow-boot" style="min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px;background:#0f172a;">
+        <div role="status" aria-live="polite" style="text-align:center;max-width:320px;">
+          <div aria-hidden="true" style="width:40px;height:40px;margin:0 auto 14px;border:3px solid rgba(148,163,184,0.28);border-top-color:#6366f1;border-radius:50%;animation:cf-spin 0.8s linear infinite;"></div>
+          <h1 style="margin:0;font-size:17px;font-weight:700;letter-spacing:-0.01em;color:#f8fafc;">CareFlow HMS</h1>
+          <div style="margin-top:6px;font-size:13px;color:#cbd5e1;">Loading hospital portals...</div>
         </div>
-      </div>
+      </main>
     </div>
     <style>@keyframes cf-spin{to{transform:rotate(360deg)}}</style>
     <script>
@@ -35,13 +35,13 @@
           var root = document.getElementById('root');
           if (!root || !isStillBooting()) return;
           root.textContent = '';
-          var wrap = document.createElement('div');
+          var wrap = document.createElement('main');
           wrap.setAttribute('style', 'min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px;background:#f8fafc;font-family:system-ui,-apple-system,sans-serif;color:#0f172a;');
           var card = document.createElement('div');
           card.setAttribute('style', 'max-width:480px;width:100%;background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:24px;box-shadow:0 4px 16px rgba(15,23,42,.06);');
           var h1 = document.createElement('h1');
           h1.textContent = 'CareFlow could not finish loading';
-          h1.setAttribute('style', 'margin:0 0 8px;font-size:18px;font-weight:700;');
+          h1.setAttribute('style', 'margin:0 0 8px;font-size:18px;font-weight:700;color:#0f172a;');
           var p = document.createElement('p');
           p.textContent = message;
           p.setAttribute('style', 'margin:0 0 12px;font-size:14px;line-height:1.5;color:#475569;');
@@ -56,7 +56,7 @@
           var btn = document.createElement('button');
           btn.type = 'button';
           btn.textContent = 'Reload Page';
-          btn.setAttribute('style', 'background:#4f46e5;color:#fff;border:none;border-radius:8px;padding:10px 16px;font-size:13px;font-weight:600;cursor:pointer;');
+          btn.setAttribute('style', 'background:#4338ca;color:#fff;border:none;border-radius:8px;padding:10px 16px;font-size:13px;font-weight:600;cursor:pointer;');
           btn.addEventListener('click', function () { location.reload(); });
           card.appendChild(btn);
           wrap.appendChild(card);

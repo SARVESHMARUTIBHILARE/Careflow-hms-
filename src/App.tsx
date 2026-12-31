@@ -1862,19 +1862,19 @@ export default function App() {
             onClick={() => setActiveTab(getDefaultTabForRole(currentUser.role))}
             className="flex items-center gap-3 text-left shrink-0 cursor-pointer group"
           >
-            <div className="h-10 w-10 rounded-xl bg-gradient-to-tr from-indigo-600 via-violet-500 to-pink-500 p-[2px] shadow-sm shrink-0">
+            <div className="h-10 w-10 rounded-xl bg-gradient-to-tr from-indigo-600 via-violet-500 to-pink-500 p-[2px] shadow-sm shrink-0" aria-hidden="true">
               <div className="h-full w-full bg-white rounded-[10px] flex items-center justify-center">
-                <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" className="stroke-pink-500" strokeWidth="2" />
-                  <path d="M12 6v12M6 12h12" className="stroke-indigo-600" strokeWidth="3" />
+                <svg aria-hidden="true" className="w-5 h-5" viewBox="0 0 24 24" fill="none" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" className="stroke-pink-600" strokeWidth="2" />
+                  <path d="M12 6v12M6 12h12" className="stroke-indigo-700" strokeWidth="3" />
                 </svg>
               </div>
             </div>
             <div className="leading-tight">
               <span className="text-lg font-extrabold tracking-tight text-slate-900 flex items-center gap-1 group-hover:text-indigo-700 transition-colors">
-                CareFlow <span className="text-indigo-600">HMS</span>
+                CareFlow <span className="text-indigo-700">HMS</span>
               </span>
-              <span className="text-[11px] text-slate-500 font-medium block">
+              <span className="text-[11px] text-slate-600 font-medium block">
                 Hospital Management System
               </span>
             </div>
@@ -1935,7 +1935,7 @@ export default function App() {
               )}
               <div className="hidden sm:block text-left leading-tight max-w-[175px]">
                 <span className="text-xs font-bold text-slate-900 block truncate">{currentUser.name}</span>
-                <span className="text-[10px] font-medium text-slate-500 capitalize block truncate">
+                <span className="text-[10px] font-medium text-slate-600 capitalize block truncate">
                   {currentUser.role} · Day {getDayOnWebsite(currentUser.joinedAt)}
                 </span>
               </div>
@@ -1951,10 +1951,11 @@ export default function App() {
                 setIsAuthenticated(false);
                 triggerSuccessAlert('Signed out successfully.');
               }}
-              className="h-10 px-3 rounded-xl bg-white hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-slate-200 hover:border-rose-200 flex items-center gap-1.5 text-xs font-semibold transition-colors cursor-pointer shrink-0"
+              aria-label="Sign out"
+              className="h-10 px-3 rounded-xl bg-white hover:bg-rose-50 text-slate-700 hover:text-rose-700 border border-slate-200 hover:border-rose-200 flex items-center gap-1.5 text-xs font-semibold transition-colors cursor-pointer shrink-0"
               title="Sign Out"
             >
-              <LogOut className="h-4 w-4" />
+              <LogOut aria-hidden="true" className="h-4 w-4" />
               <span className="hidden sm:inline">Sign Out</span>
             </button>
           </div>
@@ -1962,7 +1963,7 @@ export default function App() {
       </header>
 
       {/* --- Top Sub-Navigation Menu --- */}
-      <nav id="main-tabs" className="w-full bg-white border-b border-slate-200 px-3 sm:px-6 lg:px-8 shadow-sm">
+      <nav id="main-tabs" aria-label="Main navigation" className="w-full bg-white border-b border-slate-200 px-3 sm:px-6 lg:px-8 shadow-sm">
         <div className="w-full max-w-7xl mx-auto flex items-center lg:flex-wrap lg:justify-center gap-1.5 sm:gap-2 overflow-x-auto lg:overflow-visible py-2.5 scrollbar-thin">
           <button
             id="tab-btn-overview"
@@ -1970,15 +1971,15 @@ export default function App() {
             className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs sm:text-[13px] font-bold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
               activeTab === 'overview'
                 ? 'bg-amber-50/70 text-amber-900 border border-amber-100 shadow-sm shadow-amber-50/50'
-                : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50 border border-transparent'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50 border border-transparent'
             }`}
           >
-            <div className={`p-1.5 rounded-lg transition-all ${
+            <div aria-hidden="true" className={`p-1.5 rounded-lg transition-all ${
               activeTab === 'overview'
-                ? 'bg-gradient-to-tr from-amber-500 to-orange-400 text-white shadow-sm'
-                : 'bg-amber-50 text-amber-600 border border-amber-100/50'
+                ? 'bg-gradient-to-tr from-amber-600 to-orange-600 text-white shadow-sm'
+                : 'bg-amber-50 text-amber-700 border border-amber-100/50'
             }`}>
-              <Activity className="h-4 w-4" strokeWidth={2.5} />
+              <Activity aria-hidden="true" className="h-4 w-4" strokeWidth={2.5} />
             </div>
             Welcome Overview
           </button>
@@ -1989,15 +1990,15 @@ export default function App() {
             className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs sm:text-[13px] font-bold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
               activeTab === 'patient'
                 ? 'bg-indigo-50/70 text-indigo-900 border border-indigo-100 shadow-sm shadow-indigo-50/50'
-                : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50 border border-transparent'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50 border border-transparent'
             }`}
           >
-            <div className={`p-1.5 rounded-lg transition-all ${
+            <div aria-hidden="true" className={`p-1.5 rounded-lg transition-all ${
               activeTab === 'patient'
-                ? 'bg-gradient-to-tr from-indigo-600 to-violet-500 text-white shadow-sm'
-                : 'bg-indigo-50 text-indigo-600 border border-indigo-100/50'
+                ? 'bg-gradient-to-tr from-indigo-600 to-violet-600 text-white shadow-sm'
+                : 'bg-indigo-50 text-indigo-700 border border-indigo-100/50'
             }`}>
-              <User className="h-4 w-4" strokeWidth={2.5} />
+              <User aria-hidden="true" className="h-4 w-4" strokeWidth={2.5} />
             </div>
             Patient Portal
           </button>
@@ -2008,15 +2009,15 @@ export default function App() {
             className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs sm:text-[13px] font-bold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
               activeTab === 'staff'
                 ? 'bg-emerald-50/70 text-emerald-900 border border-emerald-100 shadow-sm shadow-emerald-50/50'
-                : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50 border border-transparent'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50 border border-transparent'
             }`}
           >
-            <div className={`p-1.5 rounded-lg transition-all ${
+            <div aria-hidden="true" className={`p-1.5 rounded-lg transition-all ${
               activeTab === 'staff'
-                ? 'bg-gradient-to-tr from-emerald-500 to-teal-400 text-white shadow-sm'
-                : 'bg-emerald-50 text-emerald-600 border border-emerald-100/50'
+                ? 'bg-gradient-to-tr from-emerald-600 to-teal-600 text-white shadow-sm'
+                : 'bg-emerald-50 text-emerald-700 border border-emerald-100/50'
             }`}>
-              <Stethoscope className="h-4 w-4" strokeWidth={2.5} />
+              <Stethoscope aria-hidden="true" className="h-4 w-4" strokeWidth={2.5} />
             </div>
             Doctor Portal
           </button>
@@ -2027,15 +2028,15 @@ export default function App() {
             className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs sm:text-[13px] font-bold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
               activeTab === 'staffPortal'
                 ? 'bg-teal-50/80 text-teal-900 border border-teal-100 shadow-sm shadow-teal-50/50'
-                : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50 border border-transparent'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50 border border-transparent'
             }`}
           >
-            <div className={`p-1.5 rounded-lg transition-all ${
+            <div aria-hidden="true" className={`p-1.5 rounded-lg transition-all ${
               activeTab === 'staffPortal'
-                ? 'bg-gradient-to-tr from-teal-600 to-cyan-500 text-white shadow-sm'
-                : 'bg-teal-50 text-teal-600 border border-teal-100/50'
+                ? 'bg-gradient-to-tr from-teal-700 to-cyan-700 text-white shadow-sm'
+                : 'bg-teal-50 text-teal-700 border border-teal-100/50'
             }`}>
-              <ClipboardList className="h-4 w-4" strokeWidth={2.5} />
+              <ClipboardList aria-hidden="true" className="h-4 w-4" strokeWidth={2.5} />
             </div>
             Staff Portal
           </button>
@@ -2046,15 +2047,15 @@ export default function App() {
             className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs sm:text-[13px] font-bold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
               activeTab === 'director'
                 ? 'bg-amber-50/80 text-amber-900 border border-amber-200 shadow-sm shadow-amber-50/50'
-                : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50 border border-transparent'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50 border border-transparent'
             }`}
           >
-            <div className={`p-1.5 rounded-lg transition-all ${
+            <div aria-hidden="true" className={`p-1.5 rounded-lg transition-all ${
               activeTab === 'director'
-                ? 'bg-gradient-to-tr from-amber-500 to-rose-500 text-white shadow-sm'
-                : 'bg-amber-50 text-amber-600 border border-amber-100/50'
+                ? 'bg-gradient-to-tr from-amber-600 to-rose-600 text-white shadow-sm'
+                : 'bg-amber-50 text-amber-700 border border-amber-100/50'
             }`}>
-              <Briefcase className="h-4 w-4" strokeWidth={2.5} />
+              <Briefcase aria-hidden="true" className="h-4 w-4" strokeWidth={2.5} />
             </div>
             Director Portal
           </button>
@@ -2065,15 +2066,15 @@ export default function App() {
             className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs sm:text-[13px] font-bold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
               activeTab === 'planner'
                 ? 'bg-violet-50/70 text-violet-900 border border-violet-100 shadow-sm shadow-violet-50/50'
-                : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50 border border-transparent'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50 border border-transparent'
             }`}
           >
-            <div className={`p-1.5 rounded-lg transition-all ${
+            <div aria-hidden="true" className={`p-1.5 rounded-lg transition-all ${
               activeTab === 'planner'
-                ? 'bg-gradient-to-tr from-violet-600 to-purple-400 text-white shadow-sm'
-                : 'bg-violet-50 text-violet-600 border border-violet-100/50'
+                ? 'bg-gradient-to-tr from-violet-600 to-purple-600 text-white shadow-sm'
+                : 'bg-violet-50 text-violet-700 border border-violet-100/50'
             }`}>
-              <Sliders className="h-4 w-4" strokeWidth={2.5} />
+              <Sliders aria-hidden="true" className="h-4 w-4" strokeWidth={2.5} />
             </div>
             Resource Planner
           </button>
@@ -2084,15 +2085,15 @@ export default function App() {
             className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs sm:text-[13px] font-bold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
               activeTab === 'database'
                 ? 'bg-rose-50/70 text-rose-900 border border-rose-100 shadow-sm shadow-rose-50/50'
-                : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50 border border-transparent'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50 border border-transparent'
             }`}
           >
-            <div className={`p-1.5 rounded-lg transition-all ${
+            <div aria-hidden="true" className={`p-1.5 rounded-lg transition-all ${
               activeTab === 'database'
-                ? 'bg-gradient-to-tr from-rose-500 to-pink-500 text-white shadow-sm'
-                : 'bg-rose-50 text-rose-600 border border-rose-100/50'
+                ? 'bg-gradient-to-tr from-rose-600 to-pink-600 text-white shadow-sm'
+                : 'bg-rose-50 text-rose-700 border border-rose-100/50'
             }`}>
-              <Database className="h-4 w-4" strokeWidth={2.5} />
+              <Database aria-hidden="true" className="h-4 w-4" strokeWidth={2.5} />
             </div>
             Database Portal
           </button>
@@ -2103,15 +2104,15 @@ export default function App() {
             className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs sm:text-[13px] font-bold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
               activeTab === 'profile'
                 ? 'bg-sky-50/80 text-sky-900 border border-sky-100 shadow-sm shadow-sky-50/50'
-                : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50 border border-transparent'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50 border border-transparent'
             }`}
           >
-            <div className={`p-1.5 rounded-lg transition-all ${
+            <div aria-hidden="true" className={`p-1.5 rounded-lg transition-all ${
               activeTab === 'profile'
-                ? 'bg-gradient-to-tr from-sky-500 to-indigo-500 text-white shadow-sm'
-                : 'bg-sky-50 text-sky-600 border border-sky-100/50'
+                ? 'bg-gradient-to-tr from-sky-600 to-indigo-600 text-white shadow-sm'
+                : 'bg-sky-50 text-sky-700 border border-sky-100/50'
             }`}>
-              <UserCircle className="h-4 w-4" strokeWidth={2.5} />
+              <UserCircle aria-hidden="true" className="h-4 w-4" strokeWidth={2.5} />
             </div>
             My Profile
           </button>
@@ -2120,14 +2121,14 @@ export default function App() {
 
       {/* --- Notification Ribbon --- */}
       {successMessage && (
-        <div id="success-banner" className="bg-green-50 border-b border-green-200 text-green-800 px-4 py-2.5 text-center text-sm font-semibold flex items-center justify-center gap-2 animate-fadeIn shadow-sm select-none">
-          <CheckCircle className="h-4 w-4 stroke-[2.5] text-green-600" />
+        <div id="success-banner" role="status" className="bg-green-50 border-b border-green-200 text-green-800 px-4 py-2.5 text-center text-sm font-semibold flex items-center justify-center gap-2 animate-fadeIn shadow-sm select-none">
+          <CheckCircle aria-hidden="true" className="h-4 w-4 stroke-[2.5] text-green-700" />
           {successMessage}
         </div>
       )}
       {errorMessage && (
-        <div id="error-banner" className="bg-red-50 border-b border-red-200 text-red-800 px-4 py-2.5 text-center text-sm font-semibold flex items-center justify-center gap-2 animate-fadeIn shadow-sm select-none">
-          <AlertTriangle className="h-4 w-4 text-red-600" />
+        <div id="error-banner" role="alert" className="bg-red-50 border-b border-red-200 text-red-800 px-4 py-2.5 text-center text-sm font-semibold flex items-center justify-center gap-2 animate-fadeIn shadow-sm select-none">
+          <AlertTriangle aria-hidden="true" className="h-4 w-4 text-red-700" />
           {errorMessage}
         </div>
       )}
@@ -2319,9 +2320,9 @@ export default function App() {
       </main>
 
       {/* --- Main Dashboard Footer --- */}
-      <footer className="bg-white border-t border-slate-200 px-4 py-6 text-center text-xs text-slate-500 font-sans space-y-2 mt-auto">
-        <p className="font-semibold text-slate-600">CareFlow Health Cloud-V3 Secure Engine Dashboard</p>
-        <p className="font-medium text-slate-400">HIPAA Protected Health Information System. All clinical write actions published and linked cryptographically.</p>
+      <footer className="bg-white border-t border-slate-200 px-4 py-6 text-center text-xs text-slate-600 font-sans space-y-2 mt-auto">
+        <p className="font-semibold text-slate-700">CareFlow Health Cloud-V3 Secure Engine Dashboard</p>
+        <p className="font-medium text-slate-600">HIPAA Protected Health Information System. All clinical write actions published and linked cryptographically.</p>
       </footer>
     </div>
   </div>

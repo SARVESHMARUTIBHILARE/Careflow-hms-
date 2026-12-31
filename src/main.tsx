@@ -23,19 +23,19 @@ class AppErrorBoundary extends Component<{ children: ReactNode }, ErrorBoundaryS
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-slate-50 text-slate-900 flex items-center justify-center p-6">
+        <main className="min-h-screen bg-slate-50 text-slate-900 flex items-center justify-center p-6">
           <div className="max-w-md w-full bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
             <h1 className="text-lg font-bold text-slate-900">Unable to display CareFlow</h1>
             <p className="text-sm text-slate-600">{this.state.message}</p>
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold cursor-pointer"
+              className="px-4 py-2 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-sm font-semibold cursor-pointer"
             >
               Reload Page
             </button>
           </div>
-        </div>
+        </main>
       );
     }
     return this.props.children;

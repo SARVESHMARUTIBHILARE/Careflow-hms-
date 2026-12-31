@@ -368,7 +368,7 @@ export default function QueryDistributionVisualizer({
             <Table className="h-4 w-4 text-indigo-600" />
           </div>
           <p className="text-2xl font-black text-slate-900 font-mono tracking-tight">{stats.totalRecords}</p>
-          <p className="text-[10px] text-slate-400 font-medium">Rows currently in active result set</p>
+          <p className="text-[10px] text-slate-600 font-medium">Rows currently in active result set</p>
         </div>
 
         {/* Metric 2 */}
@@ -392,7 +392,7 @@ export default function QueryDistributionVisualizer({
             <Layers className="h-4 w-4 text-sky-600" />
           </div>
           <p className="text-2xl font-black text-slate-900 font-mono tracking-tight">{stats.uniqueCategories}</p>
-          <p className="text-[10px] text-slate-400 font-medium">
+          <p className="text-[10px] text-slate-600 font-medium">
             Distinct {availableDimensions.find((d) => d.key === selectedDimension)?.label || 'values'}
           </p>
         </div>
@@ -403,8 +403,8 @@ export default function QueryDistributionVisualizer({
             <span>{isLogData ? 'Success Rate' : 'Approval / Completion'}</span>
             <CheckCircle2 className="h-4 w-4 text-emerald-600" />
           </div>
-          <p className="text-2xl font-black text-emerald-600 font-mono tracking-tight">{stats.positiveRate}%</p>
-          <p className="text-[10px] text-slate-400 font-medium">Verified healthy status share</p>
+          <p className="text-2xl font-black text-emerald-700 font-mono tracking-tight">{stats.positiveRate}%</p>
+          <p className="text-[10px] text-slate-600 font-medium">Verified healthy status share</p>
         </div>
       </div>
 
@@ -507,7 +507,7 @@ export default function QueryDistributionVisualizer({
                       Frequency Distribution ({availableDimensions.find((d) => d.key === selectedDimension)?.label || selectedDimension})
                     </h4>
                   </div>
-                  <span className="text-[10px] text-slate-400 font-mono font-bold">Volume Count</span>
+                  <span className="text-[10px] text-slate-600 font-mono font-bold">Volume Count</span>
                 </div>
 
                 <div className="h-[320px] w-full pt-2">
@@ -551,7 +551,7 @@ export default function QueryDistributionVisualizer({
                       Proportional Ratio & Share Breakdown
                     </h4>
                   </div>
-                  <span className="text-[10px] text-slate-400 font-mono font-bold">Percentage</span>
+                  <span className="text-[10px] text-slate-600 font-mono font-bold">Percentage</span>
                 </div>
 
                 <div className="h-[320px] w-full pt-2">

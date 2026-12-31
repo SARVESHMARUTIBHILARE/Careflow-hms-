@@ -283,14 +283,15 @@ export default function EHRVitals({ patientId }: EHRVitalsProps) {
                 type="button"
                 onClick={handleClearCustomRecords}
                 onMouseLeave={() => setIsConfirmingClear(false)}
+                aria-label={isConfirmingClear ? "Click again to confirm reset vitals to baseline" : "Reset vitals to baseline"}
                 title={isConfirmingClear ? "Click again to confirm reset" : "Reset to baseline"}
                 className={`transition-all duration-200 p-1.5 rounded-lg border text-xs font-semibold flex items-center gap-1 cursor-pointer select-none ${
                   isConfirmingClear
-                    ? "bg-rose-500 text-white border-rose-500 hover:bg-rose-600 animate-pulse font-bold"
-                    : "bg-slate-50 hover:bg-red-50 text-slate-500 hover:text-red-600 border-slate-200 hover:border-red-200"
+                    ? "bg-rose-700 text-white border-rose-700 hover:bg-rose-800 animate-pulse font-bold"
+                    : "bg-slate-50 hover:bg-red-50 text-slate-600 hover:text-red-700 border-slate-200 hover:border-red-200"
                 }`}
               >
-                <Trash2 className="h-4 w-4 shrink-0" />
+                <Trash2 aria-hidden="true" className="h-4 w-4 shrink-0" />
                 {isConfirmingClear && <span className="text-[10px] font-bold">Click to Confirm Reset</span>}
               </button>
             )}
@@ -400,8 +401,8 @@ export default function EHRVitals({ patientId }: EHRVitalsProps) {
       {/* Stats Quick Readout Cards */}
       <div className="grid grid-cols-3 gap-3">
         <div className="bg-slate-50 border border-slate-150 p-3 rounded-lg text-center flex flex-col justify-center">
-          <span className="text-[9px] font-black uppercase text-slate-400 tracking-wider flex items-center justify-center gap-1">
-            <Scale className="h-3 w-3 text-emerald-600" />
+          <span className="text-[9px] font-black uppercase text-slate-600 tracking-wider flex items-center justify-center gap-1">
+            <Scale aria-hidden="true" className="h-3 w-3 text-emerald-700" />
             Avg Weight
           </span>
           <span className="text-md sm:text-lg font-black text-slate-800 block mt-1 font-mono">
@@ -410,7 +411,7 @@ export default function EHRVitals({ patientId }: EHRVitalsProps) {
         </div>
 
         <div className="bg-slate-50 border border-slate-150 p-3 rounded-lg text-center flex flex-col justify-center">
-          <span className="text-[9px] font-black uppercase text-slate-400 tracking-wider flex items-center justify-center gap-1">
+          <span className="text-[9px] font-black uppercase text-slate-600 tracking-wider flex items-center justify-center gap-1">
             <TrendingUp className="h-3 w-3 text-indigo-600" />
             Avg Pressure
           </span>
@@ -420,8 +421,8 @@ export default function EHRVitals({ patientId }: EHRVitalsProps) {
         </div>
 
         <div className="bg-slate-50 border border-slate-150 p-3 rounded-lg text-center flex flex-col justify-center">
-          <span className="text-[9px] font-black uppercase text-slate-400 tracking-wider flex items-center justify-center gap-1">
-            <Heart className="h-3 w-3 text-pink-500" />
+          <span className="text-[9px] font-black uppercase text-slate-600 tracking-wider flex items-center justify-center gap-1">
+            <Heart aria-hidden="true" className="h-3 w-3 text-pink-700" />
             Avg Heart Rate
           </span>
           <span className="text-md sm:text-lg font-black text-slate-800 block mt-1 font-mono">
@@ -433,7 +434,7 @@ export default function EHRVitals({ patientId }: EHRVitalsProps) {
       {/* Main Longitudinal Trend Chart */}
       <div className="w-full h-[240px] border border-slate-150 rounded-xl p-3 bg-slate-50/30 relative flex flex-col justify-center">
         {chartData.length === 0 ? (
-          <p className="text-center text-xs text-slate-400 italic font-semibold">No patient biometric records found.</p>
+          <p className="text-center text-xs text-slate-600 italic font-semibold">No patient biometric records found.</p>
         ) : (
           <ResponsiveContainer width="100%" height="100%">
             <LineChart
@@ -519,7 +520,7 @@ export default function EHRVitals({ patientId }: EHRVitalsProps) {
                   name="Weight (lbs)"
                   type="monotone"
                   dataKey="weight"
-                  stroke="#10b981"
+                  stroke="#047857"
                   strokeWidth={2}
                   dot={{ r: 3 }}
                   activeDot={{ r: 5 }}
@@ -531,7 +532,7 @@ export default function EHRVitals({ patientId }: EHRVitalsProps) {
                   name="Systolic BP (mmHg)"
                   type="monotone"
                   dataKey="systolic"
-                  stroke="#6366f1"
+                  stroke="#4338ca"
                   strokeWidth={2}
                   dot={{ r: 3 }}
                   activeDot={{ r: 5 }}
@@ -543,7 +544,7 @@ export default function EHRVitals({ patientId }: EHRVitalsProps) {
                   name="Diastolic BP (mmHg)"
                   type="monotone"
                   dataKey="diastolic"
-                  stroke="#ec4899"
+                  stroke="#be185d"
                   strokeWidth={2}
                   dot={{ r: 3 }}
                   activeDot={{ r: 5 }}
@@ -555,7 +556,7 @@ export default function EHRVitals({ patientId }: EHRVitalsProps) {
                   name="Heart Rate (BPM)"
                   type="monotone"
                   dataKey="heartRate"
-                  stroke="#f43f5e"
+                  stroke="#be123c"
                   strokeWidth={2}
                   dot={{ r: 3 }}
                   activeDot={{ r: 5 }}

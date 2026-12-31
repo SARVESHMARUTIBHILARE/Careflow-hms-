@@ -211,16 +211,16 @@ export default function HospitalDirectory({
         {/* Counts Card */}
         <div className="flex flex-wrap gap-3 sm:gap-4 font-sans text-xs bg-slate-50 p-3 rounded-xl border border-slate-150 shrink-0">
           <div>
-            <span className="text-slate-400 block font-bold uppercase tracking-wider text-[9px]">Doctors On Duty</span>
+            <span className="text-slate-600 block font-bold uppercase tracking-wider text-[9px]">Doctors On Duty</span>
             <span className="text-slate-900 font-black text-sm">{doctors.length}</span>
           </div>
           <div className="border-l border-slate-200 pl-3 sm:pl-4">
-            <span className="text-slate-400 block font-bold uppercase tracking-wider text-[9px]">Patients Enrolled</span>
+            <span className="text-slate-600 block font-bold uppercase tracking-wider text-[9px]">Patients Enrolled</span>
             <span className="text-slate-900 font-black text-sm">{patients.length}</span>
           </div>
           <div className="border-l border-slate-200 pl-3 sm:pl-4">
-            <span className="text-slate-400 block font-bold uppercase tracking-wider text-[9px]">Total Records</span>
-            <span className="text-indigo-600 font-black text-sm">{canViewPatientDetails ? doctors.length + patients.length : doctors.length}</span>
+            <span className="text-slate-600 block font-bold uppercase tracking-wider text-[9px]">Total Records</span>
+            <span className="text-indigo-700 font-black text-sm">{canViewPatientDetails ? doctors.length + patients.length : doctors.length}</span>
           </div>
         </div>
       </div>
@@ -265,7 +265,7 @@ export default function HospitalDirectory({
         {/* Live Search & Export */}
         <div className="flex flex-col sm:flex-row gap-2.5 w-full lg:w-auto items-stretch sm:items-center">
           <div className="relative w-full sm:flex-1 lg:w-72">
-            <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+            <Search aria-hidden="true" className="absolute left-3 top-2.5 h-4 w-4 text-slate-500" />
             <input
               type="text"
               value={searchTerm}
@@ -315,27 +315,27 @@ export default function HospitalDirectory({
                     </div>
                     <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-slate-500 mt-0.5">
                       <span className="truncate">{item.subText}</span>
-                      <span className="text-slate-300">•</span>
-                      <span className="font-mono text-[10px] text-slate-400 font-bold">{item.id}</span>
+                      <span aria-hidden="true" className="text-slate-500">•</span>
+                      <span className="font-mono text-[10px] text-slate-600 font-bold">{item.id}</span>
                     </div>
                   </div>
                 </div>
 
                 {/* 2. System Role Key / Dept Key */}
                 <div className="text-xs font-medium text-slate-600 min-w-0 lg:text-center">
-                  <span className="text-[10px] text-slate-400 font-bold uppercase block tracking-wider">Role / Dept Key</span>
+                  <span className="text-[10px] text-slate-600 font-bold uppercase block tracking-wider">Role / Dept Key</span>
                   <span className="text-slate-800 font-bold break-words">{item.badgeText}</span>
                 </div>
 
                 {/* 3. Credentials (Email) */}
                 <div className="text-xs font-medium text-slate-600 min-w-0">
-                  <span className="text-[10px] text-slate-400 font-bold uppercase block tracking-wider">Contact E-Mail</span>
+                  <span className="text-[10px] text-slate-600 font-bold uppercase block tracking-wider">Contact E-Mail</span>
                   <span className="text-slate-700 font-semibold truncate block" title={item.email}>{item.email}</span>
                 </div>
 
                 {/* 4. Login Credentials */}
                 <div className="text-xs min-w-0 lg:text-center">
-                  <span className="text-[10px] text-slate-400 font-bold uppercase block tracking-wider">Login ID</span>
+                  <span className="text-[10px] text-slate-600 font-bold uppercase block tracking-wider">Login ID</span>
                   <span className="font-mono font-black text-indigo-700 text-xs bg-indigo-50 border border-indigo-100/50 px-2 py-0.5 rounded inline-block max-w-full truncate">
                     {item.username}
                   </span>
@@ -373,10 +373,10 @@ export default function HospitalDirectory({
           })
         ) : (
           <div className="text-center py-8 bg-slate-50 rounded-xl border border-dashed border-slate-300">
-            <span className="text-slate-400 block font-bold text-xs">No registry entries found matching your query</span>
+            <span className="text-slate-600 block font-bold text-xs">No registry entries found matching your query</span>
             <button
               onClick={() => { setSearchTerm(''); handleFilterChange('all'); }}
-              className="mt-2 text-xs text-indigo-600 font-bold hover:underline cursor-pointer"
+              className="mt-2 text-xs text-indigo-700 font-bold hover:underline cursor-pointer"
             >
               Clear filters & search
             </button>
@@ -386,20 +386,21 @@ export default function HospitalDirectory({
 
       {/* Pagination controls */}
       {totalPages > 1 && (
-        <div className="flex items-center justify-between border-t border-slate-100 pt-5 text-xs font-bold text-slate-500">
-          <span className="font-medium text-slate-400">
+        <div className="flex items-center justify-between border-t border-slate-100 pt-5 text-xs font-bold text-slate-600">
+          <span className="font-medium text-slate-600">
             Showing <span className="text-slate-800 font-bold">{startIndex + 1}</span> to{' '}
             <span className="text-slate-800 font-bold">{Math.min(startIndex + itemsPerPage, totalItems)}</span> of{' '}
-            <span className="text-indigo-600 font-bold">{totalItems}</span> registry entries
+            <span className="text-indigo-700 font-bold">{totalItems}</span> registry entries
           </span>
 
           <div className="flex items-center gap-1.5">
             <button
               disabled={currentPage === 1}
               onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
-              className="p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
+              aria-label="Previous page"
+              className="p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
             >
-              <ChevronLeft className="h-4 w-4" />
+              <ChevronLeft aria-hidden="true" className="h-4 w-4" />
             </button>
 
             {/* Pagination numbers array */}
@@ -418,10 +419,12 @@ export default function HospitalDirectory({
                 <button
                   key={pageNum}
                   onClick={() => setCurrentPage(pageNum)}
+                  aria-label={`Page ${pageNum}`}
+                  aria-current={currentPage === pageNum ? 'page' : undefined}
                   className={`w-8 h-8 rounded-lg border text-xs font-bold transition cursor-pointer ${
                     currentPage === pageNum
                       ? 'bg-indigo-600 border-indigo-600 text-white shadow-sm shadow-indigo-100'
-                      : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
                   }`}
                 >
                   {pageNum}
@@ -431,13 +434,14 @@ export default function HospitalDirectory({
 
             {totalPages > 5 && currentPage + 2 < totalPages && (
               <>
-                <span className="text-slate-300 font-bold">...</span>
+                <span aria-hidden="true" className="text-slate-600 font-bold">...</span>
                 <button
                   onClick={() => setCurrentPage(totalPages)}
+                  aria-label={`Page ${totalPages}`}
                   className={`w-8 h-8 rounded-lg border text-xs font-bold transition cursor-pointer ${
                     currentPage === totalPages
                       ? 'bg-indigo-600 border-indigo-600 text-white shadow-sm'
-                      : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
                   }`}
                 >
                   {totalPages}
@@ -448,9 +452,10 @@ export default function HospitalDirectory({
             <button
               disabled={currentPage === totalPages}
               onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
-              className="p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
+              aria-label="Next page"
+              className="p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
             >
-              <ChevronRight className="h-4 w-4" />
+              <ChevronRight aria-hidden="true" className="h-4 w-4" />
             </button>
           </div>
         </div>

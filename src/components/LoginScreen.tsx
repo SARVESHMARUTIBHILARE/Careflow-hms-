@@ -626,35 +626,35 @@ export default function LoginScreen({ doctors, patients, onLoginSuccess }: Login
       <div className="absolute top-[-10%] right-[-10%] w-[50vw] h-[50vw] rounded-full bg-indigo-500/5 blur-[120px] pointer-events-none"></div>
       <div className="absolute bottom-[-10%] left-[-10%] w-[50vw] h-[50vw] rounded-full bg-pink-500/5 blur-[120px] pointer-events-none"></div>
 
-      <div className="w-full max-w-lg z-10 space-y-6">
+      <main className="w-full max-w-lg z-10 space-y-6">
         {/* Brand Header */}
         <div className="text-center space-y-2">
-          <div className="mx-auto inline-flex items-center justify-center w-14 h-14 relative">
+          <div className="mx-auto inline-flex items-center justify-center w-14 h-14 relative" aria-hidden="true">
             <div className="absolute inset-0 bg-gradient-to-tr from-indigo-500 via-purple-500 to-pink-500 rounded-2xl opacity-90 shadow-lg shadow-indigo-500/20 animate-pulse"></div>
             <div className="absolute inset-0.5 bg-slate-950 rounded-[14px] flex items-center justify-center">
-              <svg className="w-7 h-7 text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+              <svg aria-hidden="true" className="w-7 h-7 text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" className="stroke-pink-500" strokeWidth="2" />
                 <path d="M12 6v12M6 12h12" className="stroke-indigo-400" strokeWidth="3" />
               </svg>
             </div>
           </div>
           <div>
-            <h2 className="text-3xl font-black text-white tracking-tight">CareFlow <span className="bg-gradient-to-r from-indigo-400 to-pink-400 bg-clip-text text-transparent">HMS</span></h2>
-            <p className="text-xs text-slate-400 font-semibold tracking-wider uppercase mt-1">Secure Hospital Management & Core Federated Portals</p>
+            <h1 className="text-3xl font-black text-white tracking-tight">CareFlow <span className="bg-gradient-to-r from-indigo-300 to-pink-300 bg-clip-text text-transparent">HMS</span></h1>
+            <p className="text-xs text-slate-300 font-semibold tracking-wider uppercase mt-1">Secure Hospital Management & Core Federated Portals</p>
           </div>
         </div>
 
         {/* Global Notifications */}
         {errorMsg && (
-          <div className="bg-red-950/60 border border-red-800 text-red-200 p-3 rounded-xl text-xs font-semibold flex items-start gap-2.5 max-w-md mx-auto animate-fadeIn">
-            <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-red-400" />
+          <div role="alert" className="bg-red-950/60 border border-red-800 text-red-200 p-3 rounded-xl text-xs font-semibold flex items-start gap-2.5 max-w-md mx-auto animate-fadeIn">
+            <AlertCircle aria-hidden="true" className="h-4 w-4 shrink-0 mt-0.5 text-red-300" />
             <span>{errorMsg}</span>
           </div>
         )}
 
         {successMsg && (
-          <div className="bg-green-950/60 border border-green-800 text-green-200 p-3 rounded-xl text-xs font-semibold flex items-start gap-2.5 max-w-md mx-auto animate-fadeIn">
-            <CheckCircle className="h-4 w-4 shrink-0 mt-0.5 text-green-400" />
+          <div role="status" className="bg-green-950/60 border border-green-800 text-green-200 p-3 rounded-xl text-xs font-semibold flex items-start gap-2.5 max-w-md mx-auto animate-fadeIn">
+            <CheckCircle aria-hidden="true" className="h-4 w-4 shrink-0 mt-0.5 text-green-300" />
             <span>{successMsg}</span>
           </div>
         )}
@@ -667,16 +667,16 @@ export default function LoginScreen({ doctors, patients, onLoginSuccess }: Login
               <div className="space-y-4">
                 <div className="flex items-center justify-between border-b border-slate-800 pb-3">
                   <span className={`px-2.5 py-1 rounded text-[10px] font-bold uppercase tracking-wider ${
-                    activeOAuthProvider === 'Google' ? 'bg-red-500/20 text-red-400 border border-red-500/30' :
-                    activeOAuthProvider === 'Facebook' ? 'bg-blue-600/20 text-blue-400 border border-blue-500/30' :
-                    'bg-pink-600/20 text-pink-400 border border-pink-500/30'
+                    activeOAuthProvider === 'Google' ? 'bg-red-500/20 text-red-300 border border-red-500/30' :
+                    activeOAuthProvider === 'Facebook' ? 'bg-blue-600/20 text-blue-300 border border-blue-500/30' :
+                    'bg-pink-600/20 text-pink-300 border border-pink-500/30'
                   }`}>
                     {activeOAuthProvider} Live Handshake
                   </span>
                   <button 
                     type="button" 
                     onClick={() => setActiveOAuthProvider(null)}
-                    className="text-slate-400 hover:text-slate-200 text-xs font-bold bg-slate-900 border border-slate-800 px-2 py-0.5 rounded transition cursor-pointer"
+                    className="text-slate-300 hover:text-white text-xs font-bold bg-slate-900 border border-slate-800 px-2 py-0.5 rounded transition cursor-pointer"
                   >
                     Cancel
                   </button>
@@ -688,7 +688,7 @@ export default function LoginScreen({ doctors, patients, onLoginSuccess }: Login
 
                 <form onSubmit={handleOAuthSubmit} className="space-y-4">
                   <div className="space-y-1">
-                    <label className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Profile Name</label>
+                    <label className="text-[10px] text-slate-300 font-bold uppercase tracking-wider block">Profile Name</label>
                     <input
                       type="text"
                       required
@@ -699,7 +699,7 @@ export default function LoginScreen({ doctors, patients, onLoginSuccess }: Login
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Linked Email Address</label>
+                    <label className="text-[10px] text-slate-300 font-bold uppercase tracking-wider block">Linked Email Address</label>
                     <input
                       type="email"
                       required
@@ -710,7 +710,7 @@ export default function LoginScreen({ doctors, patients, onLoginSuccess }: Login
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">CareFlow System Role</label>
+                    <label className="text-[10px] text-slate-300 font-bold uppercase tracking-wider block">CareFlow System Role</label>
                     <div className="grid grid-cols-2 gap-2">
                       <button
                         type="button"
@@ -718,7 +718,7 @@ export default function LoginScreen({ doctors, patients, onLoginSuccess }: Login
                         className={`py-2 px-3 rounded-xl border text-xs font-extrabold transition flex items-center justify-center gap-1.5 ${
                           oauthRole === 'patient' 
                             ? 'bg-indigo-600/25 border-indigo-500 text-white' 
-                            : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-200'
+                            : 'bg-slate-900 border-slate-800 text-slate-300 hover:text-white'
                         }`}
                       >
                         Patient
@@ -729,7 +729,7 @@ export default function LoginScreen({ doctors, patients, onLoginSuccess }: Login
                         className={`py-2 px-3 rounded-xl border text-xs font-extrabold transition flex items-center justify-center gap-1.5 ${
                           oauthRole === 'doctor' 
                             ? 'bg-indigo-600/25 border-indigo-500 text-white' 
-                            : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-200'
+                            : 'bg-slate-900 border-slate-800 text-slate-300 hover:text-white'
                         }`}
                       >
                         Doctor (Staff)
@@ -740,10 +740,11 @@ export default function LoginScreen({ doctors, patients, onLoginSuccess }: Login
                   <button
                     type="submit"
                     disabled={loading}
-                    className="w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white py-2.5 px-4 rounded-xl text-xs font-black uppercase tracking-wider transition-all shadow-md hover:from-indigo-500 hover:to-purple-500 cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2"
+                    aria-label={loading ? 'Authenticating' : undefined}
+                    className="w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white py-2.5 px-4 rounded-xl text-xs font-black uppercase tracking-wider transition-all shadow-md hover:from-indigo-700 hover:to-purple-700 cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2"
                   >
                     {loading ? (
-                      <span className="h-4 w-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+                      <span aria-hidden="true" className="h-4 w-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
                     ) : (
                       'Authenticate and Enter'
                     )}
@@ -756,9 +757,9 @@ export default function LoginScreen({ doctors, patients, onLoginSuccess }: Login
             <div className="space-y-6">
               <div>
                 <div className="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
-                  <div className="flex items-center gap-2 text-indigo-400">
-                    <Shield className="h-5 w-5" />
-                    <span className="text-xs font-bold uppercase tracking-wider text-slate-300">
+                  <div className="flex items-center gap-2 text-indigo-300">
+                    <Shield aria-hidden="true" className="h-5 w-5" />
+                    <span className="text-xs font-bold uppercase tracking-wider text-slate-200">
                       {isSignUpMode ? 'Secure Account Sign Up' : 'Authentication Protection'}
                     </span>
                   </div>
@@ -768,40 +769,42 @@ export default function LoginScreen({ doctors, patients, onLoginSuccess }: Login
                   /* LOGIN FORM */
                   <form onSubmit={handleLoginSubmit} className="space-y-4">
                     <div className="space-y-1.5">
-                      <label className="text-xs text-slate-400 font-bold uppercase tracking-wider block">Email ID or Username</label>
+                      <label className="text-xs text-slate-300 font-bold uppercase tracking-wider block">Email ID or Username</label>
                       <div className="relative">
                         <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                          <Mail className="h-4.5 w-4.5 text-slate-500" />
+                          <Mail aria-hidden="true" className="h-4.5 w-4.5 text-slate-400" />
                         </div>
                         <input
                           type="text"
                           value={usernameOrEmail}
                           onChange={(e) => setUsernameOrEmail(e.target.value)}
                           placeholder="doctor@hospital.com or patient@gmail.com"
-                          className="w-full bg-slate-900 border border-slate-800 focus:border-indigo-500 rounded-xl py-2.5 pl-10 pr-4 text-xs text-white font-medium placeholder-slate-600 focus:outline-none"
+                          className="w-full bg-slate-900 border border-slate-800 focus:border-indigo-500 rounded-xl py-2.5 pl-10 pr-4 text-xs text-white font-medium placeholder-slate-400 focus:outline-none"
                         />
                       </div>
                     </div>
 
                     <div className="space-y-1.5">
-                      <label className="text-xs text-slate-400 font-bold uppercase tracking-wider block">Security Password</label>
+                      <label className="text-xs text-slate-300 font-bold uppercase tracking-wider block">Security Password</label>
                       <div className="relative">
                         <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                          <Lock className="h-4.5 w-4.5 text-slate-500" />
+                          <Lock aria-hidden="true" className="h-4.5 w-4.5 text-slate-400" />
                         </div>
                         <input
                           type={showPassword ? 'text' : 'password'}
                           value={password}
                           onChange={(e) => setPassword(e.target.value)}
                           placeholder="Enter secure password"
-                          className="w-full bg-slate-900 border border-slate-800 focus:border-indigo-500 rounded-xl py-2.5 pl-10 pr-10 text-xs text-white font-medium placeholder-slate-600 focus:outline-none"
+                          className="w-full bg-slate-900 border border-slate-800 focus:border-indigo-500 rounded-xl py-2.5 pl-10 pr-10 text-xs text-white font-medium placeholder-slate-400 focus:outline-none"
                         />
                         <button
                           type="button"
                           onClick={() => setShowPassword(!showPassword)}
-                          className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-500 hover:text-slate-300 focus:outline-none"
+                          aria-label={showPassword ? 'Hide password' : 'Show password'}
+                          aria-pressed={showPassword}
+                          className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-300 hover:text-white focus:outline-none cursor-pointer"
                         >
-                          {showPassword ? <EyeOff className="h-4.5 w-4.5" /> : <Eye className="h-4.5 w-4.5" />}
+                          {showPassword ? <EyeOff aria-hidden="true" className="h-4.5 w-4.5" /> : <Eye aria-hidden="true" className="h-4.5 w-4.5" />}
                         </button>
                       </div>
                     </div>
@@ -809,13 +812,14 @@ export default function LoginScreen({ doctors, patients, onLoginSuccess }: Login
                     <button
                       type="submit"
                       disabled={loading}
-                      className="w-full bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-indigo-400 text-white py-2.5 px-4 rounded-xl text-xs font-bold transition-all shadow-lg flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                      aria-label={loading ? 'Verifying credentials' : undefined}
+                      className="w-full bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-500 hover:to-indigo-600 text-white py-2.5 px-4 rounded-xl text-xs font-bold transition-all shadow-lg flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                     >
                       {loading ? (
-                        <span className="h-4 w-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+                        <span aria-hidden="true" className="h-4 w-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
                       ) : (
                         <>
-                          Verify & Enter System <ChevronRight className="h-4 w-4" />
+                          Verify & Enter System <ChevronRight aria-hidden="true" className="h-4 w-4" />
                         </>
                       )}
                     </button>
@@ -827,9 +831,9 @@ export default function LoginScreen({ doctors, patients, onLoginSuccess }: Login
                           setIsSignUpMode(true);
                           setErrorMsg('');
                         }}
-                        className="text-indigo-400 hover:text-indigo-300 text-xs font-semibold flex items-center justify-center gap-1.5 mx-auto transition cursor-pointer"
+                        className="text-indigo-300 hover:text-indigo-200 text-xs font-semibold flex items-center justify-center gap-1.5 mx-auto transition cursor-pointer"
                       >
-                        <UserPlus className="h-4 w-4" />
+                        <UserPlus aria-hidden="true" className="h-4 w-4" />
                         New user? Create account
                       </button>
                     </div>
@@ -838,10 +842,10 @@ export default function LoginScreen({ doctors, patients, onLoginSuccess }: Login
                   /* SIGN UP / REGISTRATION FORM */
                   <form onSubmit={handleRegisterSubmit} className="space-y-3.5">
                     <div className="space-y-1">
-                      <label className="text-xs text-slate-400 font-bold uppercase tracking-wider block">Full Name</label>
+                      <label className="text-xs text-slate-300 font-bold uppercase tracking-wider block">Full Name</label>
                       <div className="relative">
                         <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                          <User className="h-4.5 w-4.5 text-slate-500" />
+                          <User aria-hidden="true" className="h-4.5 w-4.5 text-slate-400" />
                         </div>
                         <input
                           type="text"
@@ -849,16 +853,16 @@ export default function LoginScreen({ doctors, patients, onLoginSuccess }: Login
                           value={regName}
                           onChange={(e) => setRegName(e.target.value)}
                           placeholder="Dr. Sarah Jenkins or Sarah Miller"
-                          className="w-full bg-slate-900 border border-slate-800 focus:border-indigo-500 rounded-xl py-2 pl-10 pr-4 text-xs text-white font-medium placeholder-slate-600 focus:outline-none"
+                          className="w-full bg-slate-900 border border-slate-800 focus:border-indigo-500 rounded-xl py-2 pl-10 pr-4 text-xs text-white font-medium placeholder-slate-400 focus:outline-none"
                         />
                       </div>
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-xs text-slate-400 font-bold uppercase tracking-wider block">Email Address</label>
+                      <label className="text-xs text-slate-300 font-bold uppercase tracking-wider block">Email Address</label>
                       <div className="relative">
                         <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                          <Mail className="h-4.5 w-4.5 text-slate-500" />
+                          <Mail aria-hidden="true" className="h-4.5 w-4.5 text-slate-400" />
                         </div>
                         <input
                           type="email"
@@ -866,13 +870,13 @@ export default function LoginScreen({ doctors, patients, onLoginSuccess }: Login
                           value={regEmail}
                           onChange={(e) => setRegEmail(e.target.value)}
                           placeholder="user@website.com"
-                          className="w-full bg-slate-900 border border-slate-800 focus:border-indigo-500 rounded-xl py-2 pl-10 pr-4 text-xs text-white font-medium placeholder-slate-600 focus:outline-none"
+                          className="w-full bg-slate-900 border border-slate-800 focus:border-indigo-500 rounded-xl py-2 pl-10 pr-4 text-xs text-white font-medium placeholder-slate-400 focus:outline-none"
                         />
                       </div>
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-xs text-slate-400 font-bold uppercase tracking-wider block">System Role</label>
+                      <label className="text-xs text-slate-300 font-bold uppercase tracking-wider block">System Role</label>
                       <div className="grid grid-cols-3 gap-1.5 bg-slate-900 p-1 rounded-xl border border-slate-800">
                         {([
                           ['patient', 'Patient'],
@@ -886,7 +890,7 @@ export default function LoginScreen({ doctors, patients, onLoginSuccess }: Login
                             className={`py-1.5 px-2 rounded-lg text-xs font-extrabold transition flex items-center justify-center cursor-pointer ${
                               regRole === val
                                 ? 'bg-indigo-600 text-white'
-                                : 'text-slate-400 hover:text-slate-200'
+                                : 'text-slate-300 hover:text-white'
                             }`}
                           >
                             {label}
@@ -897,19 +901,19 @@ export default function LoginScreen({ doctors, patients, onLoginSuccess }: Login
 
                     <div className="grid grid-cols-2 gap-2.5">
                       <div className="space-y-1">
-                        <label className="text-[11px] text-slate-400 font-bold uppercase tracking-wider block">Phone</label>
+                        <label className="text-[11px] text-slate-300 font-bold uppercase tracking-wider block">Phone</label>
                         <input
                           type="tel"
                           value={regPhone}
                           onChange={(e) => setRegPhone(e.target.value)}
                           placeholder="+1 555-0100"
-                          className="w-full bg-slate-900 border border-slate-800 focus:border-indigo-500 rounded-xl py-2 px-3 text-xs text-white font-medium placeholder-slate-600 focus:outline-none"
+                          className="w-full bg-slate-900 border border-slate-800 focus:border-indigo-500 rounded-xl py-2 px-3 text-xs text-white font-medium placeholder-slate-400 focus:outline-none"
                         />
                       </div>
                       {regRole === 'patient' ? (
                         <div className="grid grid-cols-2 gap-1.5">
                           <div className="space-y-1">
-                            <label className="text-[11px] text-slate-400 font-bold uppercase tracking-wider block">Age</label>
+                            <label className="text-[11px] text-slate-300 font-bold uppercase tracking-wider block">Age</label>
                             <input
                               type="number"
                               min="1"
@@ -920,7 +924,7 @@ export default function LoginScreen({ doctors, patients, onLoginSuccess }: Login
                             />
                           </div>
                           <div className="space-y-1">
-                            <label className="text-[11px] text-slate-400 font-bold uppercase tracking-wider block">Blood</label>
+                            <label className="text-[11px] text-slate-300 font-bold uppercase tracking-wider block">Blood</label>
                             <select
                               value={regBloodType}
                               onChange={(e) => setRegBloodType(e.target.value)}
@@ -934,7 +938,7 @@ export default function LoginScreen({ doctors, patients, onLoginSuccess }: Login
                         </div>
                       ) : (
                         <div className="space-y-1">
-                          <label className="text-[11px] text-slate-400 font-bold uppercase tracking-wider block">Department</label>
+                          <label className="text-[11px] text-slate-300 font-bold uppercase tracking-wider block">Department</label>
                           <select
                             value={regDepartment}
                             onChange={(e) => setRegDepartment(e.target.value)}
@@ -950,13 +954,13 @@ export default function LoginScreen({ doctors, patients, onLoginSuccess }: Login
 
                     {regRole === 'doctor' && (
                       <div className="space-y-1">
-                        <label className="text-[11px] text-slate-400 font-bold uppercase tracking-wider block">Specialization</label>
+                        <label className="text-[11px] text-slate-300 font-bold uppercase tracking-wider block">Specialization</label>
                         <input
                           type="text"
                           value={regSpecialization}
                           onChange={(e) => setRegSpecialization(e.target.value)}
                           placeholder="Cardiologist, Pediatrician..."
-                          className="w-full bg-slate-900 border border-slate-800 focus:border-indigo-500 rounded-xl py-2 px-3 text-xs text-white placeholder-slate-600 focus:outline-none"
+                          className="w-full bg-slate-900 border border-slate-800 focus:border-indigo-500 rounded-xl py-2 px-3 text-xs text-white placeholder-slate-400 focus:outline-none"
                         />
                       </div>
                     )}
@@ -964,17 +968,17 @@ export default function LoginScreen({ doctors, patients, onLoginSuccess }: Login
                     {regRole === 'staff' && (
                       <div className="grid grid-cols-2 gap-2.5">
                         <div className="space-y-1">
-                          <label className="text-[11px] text-slate-400 font-bold uppercase tracking-wider block">Designation</label>
+                          <label className="text-[11px] text-slate-300 font-bold uppercase tracking-wider block">Designation</label>
                           <input
                             type="text"
                             value={regDesignation}
                             onChange={(e) => setRegDesignation(e.target.value)}
                             placeholder="Nurse, Lab Tech..."
-                            className="w-full bg-slate-900 border border-slate-800 focus:border-indigo-500 rounded-xl py-2 px-3 text-xs text-white placeholder-slate-600 focus:outline-none"
+                            className="w-full bg-slate-900 border border-slate-800 focus:border-indigo-500 rounded-xl py-2 px-3 text-xs text-white placeholder-slate-400 focus:outline-none"
                           />
                         </div>
                         <div className="space-y-1">
-                          <label className="text-[11px] text-slate-400 font-bold uppercase tracking-wider block">Shift</label>
+                          <label className="text-[11px] text-slate-300 font-bold uppercase tracking-wider block">Shift</label>
                           <select
                             value={regShift}
                             onChange={(e) => setRegShift(e.target.value as StaffMember['shift'])}
@@ -990,28 +994,29 @@ export default function LoginScreen({ doctors, patients, onLoginSuccess }: Login
 
                     <div className="flex items-center gap-3 bg-slate-900/70 border border-slate-800 rounded-xl p-2.5">
                       {regAvatarUrl ? (
-                        <img src={regAvatarUrl} alt="Preview" className="h-10 w-10 rounded-lg object-cover shrink-0 border border-slate-700" />
+                        <img src={regAvatarUrl} alt="Profile photo preview" className="h-10 w-10 rounded-lg object-cover shrink-0 border border-slate-700" />
                       ) : (
-                        <div className="h-10 w-10 rounded-lg bg-slate-800 text-slate-400 flex items-center justify-center shrink-0">
-                          <User className="h-5 w-5" />
+                        <div className="h-10 w-10 rounded-lg bg-slate-800 text-slate-300 flex items-center justify-center shrink-0" aria-hidden="true">
+                          <User aria-hidden="true" className="h-5 w-5" />
                         </div>
                       )}
                       <div className="flex-1 min-w-0">
-                        <span className="text-[11px] text-slate-300 font-bold block">Profile Photo (Optional)</span>
-                        <span className="text-[10px] text-slate-500 block">PNG, JPG, or WebP</span>
+                        <span className="text-[11px] text-slate-200 font-bold block">Profile Photo (Optional)</span>
+                        <span className="text-[10px] text-slate-300 block">PNG, JPG, or WebP</span>
                       </div>
                       <button
                         type="button"
                         onClick={() => regPhotoInputRef.current?.click()}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-bold cursor-pointer shrink-0"
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 text-[11px] font-bold cursor-pointer shrink-0"
                       >
-                        <Upload className="h-3.5 w-3.5" />
+                        <Upload aria-hidden="true" className="h-3.5 w-3.5" />
                         {regAvatarUrl ? 'Change' : 'Upload'}
                       </button>
                       <input
                         ref={regPhotoInputRef}
                         type="file"
                         accept="image/png,image/jpeg,image/webp,image/gif"
+                        aria-label="Upload profile photo"
                         className="hidden"
                         onChange={async (e) => {
                           const file = e.target.files?.[0];
@@ -1028,10 +1033,10 @@ export default function LoginScreen({ doctors, patients, onLoginSuccess }: Login
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-xs text-slate-400 font-bold uppercase tracking-wider block">Create Password</label>
+                      <label className="text-xs text-slate-300 font-bold uppercase tracking-wider block">Create Password</label>
                       <div className="relative">
                         <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                          <Lock className="h-4.5 w-4.5 text-slate-500" />
+                          <Lock aria-hidden="true" className="h-4.5 w-4.5 text-slate-400" />
                         </div>
                         <input
                           type="password"
@@ -1039,7 +1044,7 @@ export default function LoginScreen({ doctors, patients, onLoginSuccess }: Login
                           value={regPassword}
                           onChange={(e) => setRegPassword(e.target.value)}
                           placeholder="Minimum 4 characters"
-                          className="w-full bg-slate-900 border border-slate-800 focus:border-indigo-500 rounded-xl py-2 pl-10 pr-4 text-xs text-white font-medium placeholder-slate-600 focus:outline-none"
+                          className="w-full bg-slate-900 border border-slate-800 focus:border-indigo-500 rounded-xl py-2 pl-10 pr-4 text-xs text-white font-medium placeholder-slate-400 focus:outline-none"
                         />
                       </div>
                     </div>
@@ -1047,13 +1052,14 @@ export default function LoginScreen({ doctors, patients, onLoginSuccess }: Login
                     <button
                       type="submit"
                       disabled={loading}
-                      className="w-full bg-gradient-to-r from-pink-600 to-indigo-600 hover:from-pink-500 hover:to-indigo-500 text-white py-2.5 px-4 rounded-xl text-xs font-extrabold uppercase tracking-widest transition shadow-lg flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                      aria-label={loading ? 'Creating account' : undefined}
+                      className="w-full bg-gradient-to-r from-pink-700 to-indigo-700 hover:from-pink-600 hover:to-indigo-600 text-white py-2.5 px-4 rounded-xl text-xs font-extrabold uppercase tracking-widest transition shadow-lg flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                     >
                       {loading ? (
-                        <span className="h-4 w-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+                        <span aria-hidden="true" className="h-4 w-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
                       ) : (
                         <>
-                          Sign Up & Log In <CheckCircle className="h-4.5 w-4.5" />
+                          Sign Up & Log In <CheckCircle aria-hidden="true" className="h-4.5 w-4.5" />
                         </>
                       )}
                     </button>
@@ -1065,9 +1071,9 @@ export default function LoginScreen({ doctors, patients, onLoginSuccess }: Login
                           setIsSignUpMode(false);
                           setErrorMsg('');
                         }}
-                        className="text-slate-400 hover:text-indigo-300 text-xs font-semibold flex items-center justify-center gap-1.5 mx-auto transition cursor-pointer"
+                        className="text-slate-300 hover:text-indigo-200 text-xs font-semibold flex items-center justify-center gap-1.5 mx-auto transition cursor-pointer"
                       >
-                        <LogIn className="h-4 w-4" />
+                        <LogIn aria-hidden="true" className="h-4 w-4" />
                         Have an account? Log In
                       </button>
                     </div>
@@ -1077,10 +1083,10 @@ export default function LoginScreen({ doctors, patients, onLoginSuccess }: Login
 
               {/* --- REQUESTED SOCIAL WEBSITES HANDSHAKING (GOOGLE, FACEBOOK, INSTAGRAM) --- */}
               <div className="border-t border-slate-800/85 pt-4 space-y-3">
-                <div className="flex items-center justify-between text-[10px] text-slate-500 font-extrabold uppercase tracking-widest">
+                <div className="flex items-center justify-between text-[10px] text-slate-300 font-extrabold uppercase tracking-widest">
                   <span>Or authorize via websites</span>
-                  <span className="text-indigo-400 flex items-center gap-1">
-                    <Sparkles className="h-3 w-3" /> Secure Link
+                  <span className="text-indigo-300 flex items-center gap-1">
+                    <Sparkles aria-hidden="true" className="h-3 w-3" /> Secure Link
                   </span>
                 </div>
 
@@ -1088,37 +1094,37 @@ export default function LoginScreen({ doctors, patients, onLoginSuccess }: Login
                   <button
                     type="button"
                     onClick={() => startOAuthSimulation('Google')}
-                    className="bg-slate-900 hover:bg-slate-850 border border-slate-800 hover:border-red-500/40 text-slate-200 py-2 px-1 rounded-xl flex flex-col items-center justify-center gap-1.5 transition text-xs font-semibold cursor-pointer group"
+                    className="bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-red-500/40 text-slate-200 py-2 px-1 rounded-xl flex flex-col items-center justify-center gap-1.5 transition text-xs font-semibold cursor-pointer group"
                     title="Login via Google"
                   >
-                    <svg className="w-5 h-5 text-red-500 group-hover:scale-110 transition duration-200" viewBox="0 0 24 24" fill="currentColor">
+                    <svg aria-hidden="true" className="w-5 h-5 text-red-400 group-hover:scale-110 transition duration-200" viewBox="0 0 24 24" fill="currentColor">
                       <path d="M12.24 10.285V13.4h6.887c-.275 1.565-1.88 4.604-6.887 4.604-4.33 0-7.859-3.579-7.859-8s3.529-8 7.859-8c2.46 0 4.105 1.025 5.047 1.926l2.427-2.334C17.955 2.192 15.34 1 12.24 1 5.48 1 0 6.48 0 13s5.48 12 12.24 12c7.05 0 11.74-4.96 11.74-11.95 0-.805-.085-1.415-.2-1.765H12.24z" />
                     </svg>
-                    <span className="text-[9px] text-slate-400 group-hover:text-white font-bold transition">Google</span>
+                    <span className="text-[9px] text-slate-300 group-hover:text-white font-bold transition">Google</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => startOAuthSimulation('Facebook')}
-                    className="bg-slate-900 hover:bg-slate-850 border border-slate-800 hover:border-blue-500/40 text-slate-200 py-2 px-1 rounded-xl flex flex-col items-center justify-center gap-1.5 transition text-xs font-semibold cursor-pointer group"
+                    className="bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-blue-500/40 text-slate-200 py-2 px-1 rounded-xl flex flex-col items-center justify-center gap-1.5 transition text-xs font-semibold cursor-pointer group"
                     title="Login via Facebook"
                   >
-                    <svg className="w-5 h-5 text-blue-500 group-hover:scale-110 transition duration-200" viewBox="0 0 24 24" fill="currentColor">
+                    <svg aria-hidden="true" className="w-5 h-5 text-blue-400 group-hover:scale-110 transition duration-200" viewBox="0 0 24 24" fill="currentColor">
                       <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
                     </svg>
-                    <span className="text-[9px] text-slate-400 group-hover:text-white font-bold transition">Facebook</span>
+                    <span className="text-[9px] text-slate-300 group-hover:text-white font-bold transition">Facebook</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => startOAuthSimulation('Instagram')}
-                    className="bg-slate-900 hover:bg-slate-850 border border-slate-800 hover:border-pink-500/40 text-slate-200 py-2 px-1 rounded-xl flex flex-col items-center justify-center gap-1.5 transition text-xs font-semibold cursor-pointer group"
+                    className="bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-pink-500/40 text-slate-200 py-2 px-1 rounded-xl flex flex-col items-center justify-center gap-1.5 transition text-xs font-semibold cursor-pointer group"
                     title="Login via Instagram"
                   >
-                    <svg className="w-5 h-5 text-pink-500 group-hover:scale-110 transition duration-200" viewBox="0 0 24 24" fill="currentColor">
+                    <svg aria-hidden="true" className="w-5 h-5 text-pink-400 group-hover:scale-110 transition duration-200" viewBox="0 0 24 24" fill="currentColor">
                       <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.051.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z" />
                     </svg>
-                    <span className="text-[9px] text-slate-400 group-hover:text-white font-bold transition">Instagram</span>
+                    <span className="text-[9px] text-slate-300 group-hover:text-white font-bold transition">Instagram</span>
                   </button>
                 </div>
               </div>
@@ -1127,7 +1133,7 @@ export default function LoginScreen({ doctors, patients, onLoginSuccess }: Login
 
           {/* Quick Demo Accounts Hub */}
           <div className="border-t border-slate-800/80 pt-4 space-y-3">
-            <span className="text-[10px] text-slate-500 font-bold uppercase tracking-widest block">Quick Demo Evaluation Accounts</span>
+            <span className="text-[10px] text-slate-300 font-bold uppercase tracking-widest block">Quick Demo Evaluation Accounts</span>
             
             {/* Role Tabs */}
             <div className="grid grid-cols-5 gap-1 bg-slate-900 p-1 rounded-lg border border-slate-800/60">
@@ -1143,7 +1149,7 @@ export default function LoginScreen({ doctors, patients, onLoginSuccess }: Login
                   type="button"
                   onClick={() => setActiveRoleTab(key)}
                   className={`text-[10px] font-bold py-1 px-1 rounded transition uppercase tracking-wider cursor-pointer ${
-                    activeRoleTab === key ? 'bg-indigo-600 text-white' : 'text-slate-500 hover:text-slate-300'
+                    activeRoleTab === key ? 'bg-indigo-600 text-white' : 'text-slate-300 hover:text-white'
                   }`}
                 >
                   {label}
@@ -1157,13 +1163,13 @@ export default function LoginScreen({ doctors, patients, onLoginSuccess }: Login
                 <button
                   type="button"
                   onClick={() => handleQuickFill('admin@careflow.com', 'admin')}
-                  className="w-full bg-slate-900 hover:bg-slate-850 border border-slate-800 text-slate-200 px-3 py-1.5 rounded-lg font-bold flex items-center justify-between transition group text-left cursor-pointer"
+                  className="w-full bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-100 px-3 py-1.5 rounded-lg font-bold flex items-center justify-between transition group text-left cursor-pointer"
                 >
                   <div className="space-y-0.5">
-                    <div className="text-[9px] text-indigo-400 uppercase tracking-wider font-extrabold">Chief Administrator (All Access)</div>
+                    <div className="text-[9px] text-indigo-300 uppercase tracking-wider font-extrabold">Chief Administrator (All Access)</div>
                     <div className="font-mono text-xs">admin@careflow.com</div>
                   </div>
-                  <span className="text-[9px] bg-indigo-950 text-indigo-400 font-extrabold px-2 py-0.5 rounded border border-indigo-900 group-hover:bg-indigo-600 group-hover:text-white transition">Fill</span>
+                  <span className="text-[9px] bg-indigo-950 text-indigo-200 font-extrabold px-2 py-0.5 rounded border border-indigo-800 group-hover:bg-indigo-600 group-hover:text-white transition">Fill</span>
                 </button>
               </div>
             )}
@@ -1173,13 +1179,13 @@ export default function LoginScreen({ doctors, patients, onLoginSuccess }: Login
                 <button
                   type="button"
                   onClick={() => handleQuickFill('director@careflow.com', 'director')}
-                  className="w-full bg-slate-900 hover:bg-slate-850 border border-slate-800 text-slate-200 px-3 py-1.5 rounded-lg font-bold flex items-center justify-between transition group text-left cursor-pointer"
+                  className="w-full bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-100 px-3 py-1.5 rounded-lg font-bold flex items-center justify-between transition group text-left cursor-pointer"
                 >
                   <div className="space-y-0.5">
-                    <div className="text-[9px] text-amber-400 uppercase tracking-wider font-extrabold">Hospital Director (Admissions & Finance)</div>
+                    <div className="text-[9px] text-amber-300 uppercase tracking-wider font-extrabold">Hospital Director (Admissions & Finance)</div>
                     <div className="font-mono text-xs">director@careflow.com</div>
                   </div>
-                  <span className="text-[9px] bg-indigo-950 text-indigo-400 font-extrabold px-2 py-0.5 rounded border border-indigo-900 group-hover:bg-indigo-600 group-hover:text-white transition">Fill</span>
+                  <span className="text-[9px] bg-indigo-950 text-indigo-200 font-extrabold px-2 py-0.5 rounded border border-indigo-800 group-hover:bg-indigo-600 group-hover:text-white transition">Fill</span>
                 </button>
               </div>
             )}
@@ -1189,13 +1195,13 @@ export default function LoginScreen({ doctors, patients, onLoginSuccess }: Login
                 <button
                   type="button"
                   onClick={() => handleQuickFill('staff@careflow.com', 'staff')}
-                  className="w-full bg-slate-900 hover:bg-slate-850 border border-slate-800 text-slate-200 px-3 py-1.5 rounded-lg font-bold flex items-center justify-between transition group text-left cursor-pointer"
+                  className="w-full bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-100 px-3 py-1.5 rounded-lg font-bold flex items-center justify-between transition group text-left cursor-pointer"
                 >
                   <div className="space-y-0.5">
-                    <div className="text-[9px] text-emerald-400 uppercase tracking-wider font-extrabold">Priya Nair — Charge Nurse</div>
+                    <div className="text-[9px] text-emerald-300 uppercase tracking-wider font-extrabold">Priya Nair — Charge Nurse</div>
                     <div className="font-mono text-xs">staff@careflow.com</div>
                   </div>
-                  <span className="text-[9px] bg-indigo-950 text-indigo-400 font-extrabold px-2 py-0.5 rounded border border-indigo-900 group-hover:bg-indigo-600 group-hover:text-white transition">Fill</span>
+                  <span className="text-[9px] bg-indigo-950 text-indigo-200 font-extrabold px-2 py-0.5 rounded border border-indigo-800 group-hover:bg-indigo-600 group-hover:text-white transition">Fill</span>
                 </button>
               </div>
             )}
@@ -1207,13 +1213,13 @@ export default function LoginScreen({ doctors, patients, onLoginSuccess }: Login
                     <button
                       type="button"
                       onClick={() => handleQuickFill(sampleDoctor.email, 'doctor')}
-                      className="w-full bg-slate-900 hover:bg-slate-850 border border-slate-800 text-slate-200 px-2 py-1.5 rounded-lg font-bold flex items-center justify-between transition group text-left cursor-pointer"
+                      className="w-full bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-100 px-2 py-1.5 rounded-lg font-bold flex items-center justify-between transition group text-left cursor-pointer"
                     >
                       <div className="space-y-0.5">
-                        <div className="text-[9px] text-indigo-400 uppercase tracking-wider font-extrabold truncate max-w-[180px]">{sampleDoctor.name}</div>
-                        <div className="font-mono text-[10px] text-slate-400 truncate max-w-[180px]">{sampleDoctor.email}</div>
+                        <div className="text-[9px] text-indigo-300 uppercase tracking-wider font-extrabold truncate max-w-[180px]">{sampleDoctor.name}</div>
+                        <div className="font-mono text-[10px] text-slate-300 truncate max-w-[180px]">{sampleDoctor.email}</div>
                       </div>
-                      <span className="text-[9px] bg-indigo-950 text-indigo-400 font-extrabold px-1.5 py-0.5 rounded border border-indigo-900 group-hover:bg-indigo-600 group-hover:text-white transition">Fill</span>
+                      <span className="text-[9px] bg-indigo-950 text-indigo-200 font-extrabold px-1.5 py-0.5 rounded border border-indigo-800 group-hover:bg-indigo-600 group-hover:text-white transition">Fill</span>
                     </button>
                   )}
                   {doctors.slice(1, 3).map(doc => (
@@ -1221,13 +1227,13 @@ export default function LoginScreen({ doctors, patients, onLoginSuccess }: Login
                       key={doc.id}
                       type="button"
                       onClick={() => handleQuickFill(doc.email, 'doctor')}
-                      className="w-full bg-slate-900 hover:bg-slate-850 border border-slate-800 text-slate-200 px-2 py-1.5 rounded-lg font-bold flex items-center justify-between transition group text-left cursor-pointer"
+                      className="w-full bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-100 px-2 py-1.5 rounded-lg font-bold flex items-center justify-between transition group text-left cursor-pointer"
                     >
                       <div className="space-y-0.5">
-                        <div className="text-[9px] text-indigo-400 uppercase tracking-wider font-extrabold truncate max-w-[180px]">{doc.name}</div>
-                        <div className="font-mono text-[10px] text-slate-400 truncate max-w-[180px]">{doc.email}</div>
+                        <div className="text-[9px] text-indigo-300 uppercase tracking-wider font-extrabold truncate max-w-[180px]">{doc.name}</div>
+                        <div className="font-mono text-[10px] text-slate-300 truncate max-w-[180px]">{doc.email}</div>
                       </div>
-                      <span className="text-[9px] bg-indigo-950 text-indigo-400 font-extrabold px-1.5 py-0.5 rounded border border-indigo-900 group-hover:bg-indigo-600 group-hover:text-white transition">Fill</span>
+                      <span className="text-[9px] bg-indigo-950 text-indigo-200 font-extrabold px-1.5 py-0.5 rounded border border-indigo-800 group-hover:bg-indigo-600 group-hover:text-white transition">Fill</span>
                     </button>
                   ))}
                 </div>
@@ -1241,13 +1247,13 @@ export default function LoginScreen({ doctors, patients, onLoginSuccess }: Login
                     <button
                       type="button"
                       onClick={() => handleQuickFill(samplePatient.email, 'patient')}
-                      className="w-full bg-slate-900 hover:bg-slate-850 border border-slate-800 text-slate-200 px-2 py-1.5 rounded-lg font-bold flex items-center justify-between transition group text-left cursor-pointer"
+                      className="w-full bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-100 px-2 py-1.5 rounded-lg font-bold flex items-center justify-between transition group text-left cursor-pointer"
                     >
                       <div className="space-y-0.5">
-                        <div className="text-[9px] text-indigo-400 uppercase tracking-wider font-extrabold truncate max-w-[180px]">{samplePatient.name}</div>
-                        <div className="font-mono text-[10px] text-slate-400 truncate max-w-[180px]">{samplePatient.email}</div>
+                        <div className="text-[9px] text-indigo-300 uppercase tracking-wider font-extrabold truncate max-w-[180px]">{samplePatient.name}</div>
+                        <div className="font-mono text-[10px] text-slate-300 truncate max-w-[180px]">{samplePatient.email}</div>
                       </div>
-                      <span className="text-[9px] bg-indigo-950 text-indigo-400 font-extrabold px-1.5 py-0.5 rounded border border-indigo-900 group-hover:bg-indigo-600 group-hover:text-white transition">Fill</span>
+                      <span className="text-[9px] bg-indigo-950 text-indigo-200 font-extrabold px-1.5 py-0.5 rounded border border-indigo-800 group-hover:bg-indigo-600 group-hover:text-white transition">Fill</span>
                     </button>
                   )}
                   {patients.slice(1, 3).map(pat => (
@@ -1255,13 +1261,13 @@ export default function LoginScreen({ doctors, patients, onLoginSuccess }: Login
                       key={pat.id}
                       type="button"
                       onClick={() => handleQuickFill(pat.email, 'patient')}
-                      className="w-full bg-slate-900 hover:bg-slate-850 border border-slate-800 text-slate-200 px-2 py-1.5 rounded-lg font-bold flex items-center justify-between transition group text-left cursor-pointer"
+                      className="w-full bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-100 px-2 py-1.5 rounded-lg font-bold flex items-center justify-between transition group text-left cursor-pointer"
                     >
                       <div className="space-y-0.5">
-                        <div className="text-[9px] text-indigo-400 uppercase tracking-wider font-extrabold truncate max-w-[180px]">{pat.name}</div>
-                        <div className="font-mono text-[10px] text-slate-400 truncate max-w-[180px]">{pat.email}</div>
+                        <div className="text-[9px] text-indigo-300 uppercase tracking-wider font-extrabold truncate max-w-[180px]">{pat.name}</div>
+                        <div className="font-mono text-[10px] text-slate-300 truncate max-w-[180px]">{pat.email}</div>
                       </div>
-                      <span className="text-[9px] bg-indigo-950 text-indigo-400 font-extrabold px-1.5 py-0.5 rounded border border-indigo-900 group-hover:bg-indigo-600 group-hover:text-white transition">Fill</span>
+                      <span className="text-[9px] bg-indigo-950 text-indigo-200 font-extrabold px-1.5 py-0.5 rounded border border-indigo-800 group-hover:bg-indigo-600 group-hover:text-white transition">Fill</span>
                     </button>
                   ))}
                 </div>
@@ -1271,11 +1277,11 @@ export default function LoginScreen({ doctors, patients, onLoginSuccess }: Login
         </div>
 
         {/* Info Footnote */}
-        <div className="text-center text-[11px] text-slate-500 font-semibold flex items-center justify-center gap-1.5 bg-slate-950/20 border border-slate-800/40 p-2.5 rounded-xl">
-          <Info className="h-4 w-4 text-indigo-400" />
+        <div className="text-center text-[11px] text-slate-300 font-semibold flex items-center justify-center gap-1.5 bg-slate-950/20 border border-slate-800/40 p-2.5 rounded-xl">
+          <Info aria-hidden="true" className="h-4 w-4 text-indigo-300 shrink-0" />
           <span>CareFlow secure logins are matched in real time with our active PostgreSQL & Local SQLite databanks.</span>
         </div>
-      </div>
+      </main>
     </div>
   );
 }

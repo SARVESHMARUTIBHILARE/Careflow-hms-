@@ -76,7 +76,7 @@ interface DirectorDashboardProps {
   onDeleteFinancialEntry: (id: string) => Promise<void>;
 }
 
-const CHART_COLORS = ['#4f46e5', '#059669', '#d97706', '#e11d48', '#0284c7', '#7c3aed'];
+const CHART_COLORS = ['#4338ca', '#047857', '#b45309', '#be123c', '#0369a1', '#6d28d9'];
 
 function formatCurrency(value: number): string {
   return `$${Math.round(value).toLocaleString()}`;
@@ -296,19 +296,19 @@ export default function DirectorDashboard({
             <span className="text-3xl font-extrabold text-slate-900 block mt-1">{summary.currentlyAdmitted}</span>
             <span className="text-xs text-slate-500 mt-1 block">{summary.totalDischarged} discharged · {patients.length} registered</span>
           </div>
-          <div className="p-3 rounded-xl bg-sky-50 text-sky-600">
-            <BedDouble className="h-5 w-5" />
+          <div className="p-3 rounded-xl bg-sky-50 text-sky-700">
+            <BedDouble aria-hidden="true" className="h-5 w-5" />
           </div>
         </div>
 
         <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-start justify-between">
           <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">People Resigned</span>
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-600">People Resigned</span>
             <span className="text-3xl font-extrabold text-slate-900 block mt-1">{summary.totalResigned}</span>
-            <span className="text-xs text-amber-600 font-medium mt-1 block">{summary.noticePeriodCount} serving notice period</span>
+            <span className="text-xs text-amber-700 font-medium mt-1 block">{summary.noticePeriodCount} serving notice period</span>
           </div>
-          <div className="p-3 rounded-xl bg-rose-50 text-rose-600">
-            <UserMinus className="h-5 w-5" />
+          <div className="p-3 rounded-xl bg-rose-50 text-rose-700">
+            <UserMinus aria-hidden="true" className="h-5 w-5" />
           </div>
         </div>
 
@@ -331,8 +331,8 @@ export default function DirectorDashboard({
             </span>
             <span className="text-xs text-slate-500 mt-1 block">Pending: {formatCurrency(summary.pendingAmount)}</span>
           </div>
-          <div className="p-3 rounded-xl bg-emerald-50 text-emerald-600">
-            <Wallet className="h-5 w-5" />
+          <div className="p-3 rounded-xl bg-emerald-50 text-emerald-700">
+            <Wallet aria-hidden="true" className="h-5 w-5" />
           </div>
         </div>
       </div>
@@ -346,7 +346,7 @@ export default function DirectorDashboard({
                 <span className="text-xs font-bold uppercase tracking-wider text-emerald-700">Total Revenue</span>
                 <span className="text-2xl font-extrabold text-emerald-900 block mt-1">{formatCurrency(summary.totalRevenue)}</span>
               </div>
-              <ArrowUpRight className="h-6 w-6 text-emerald-600" />
+              <ArrowUpRight aria-hidden="true" className="h-6 w-6 text-emerald-700" />
             </div>
             <div className="bg-rose-50/70 border border-rose-200/70 rounded-2xl p-5 flex items-center justify-between">
               <div>
@@ -375,8 +375,8 @@ export default function DirectorDashboard({
                     <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => `$${Math.round(v / 1000)}k`} />
                     <Tooltip formatter={(val: any) => formatCurrency(Number(val))} />
                     <Legend wrapperStyle={{ fontSize: 12 }} />
-                    <Bar dataKey="Revenue" fill="#059669" radius={[6, 6, 0, 0]} />
-                    <Bar dataKey="Expense" fill="#e11d48" radius={[6, 6, 0, 0]} />
+                    <Bar dataKey="Revenue" fill="#047857" radius={[6, 6, 0, 0]} />
+                    <Bar dataKey="Expense" fill="#be123c" radius={[6, 6, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -435,7 +435,7 @@ export default function DirectorDashboard({
                     </span>
                   </div>
                 ))}
-                {admissions.length === 0 && <p className="text-xs text-slate-400 py-4">No admission records yet.</p>}
+                {admissions.length === 0 && <p className="text-xs text-slate-600 py-4">No admission records yet.</p>}
               </div>
             </div>
 
@@ -464,7 +464,7 @@ export default function DirectorDashboard({
                     </span>
                   </div>
                 ))}
-                {resignations.length === 0 && <p className="text-xs text-slate-400 py-4">No resignation records yet.</p>}
+                {resignations.length === 0 && <p className="text-xs text-slate-600 py-4">No resignation records yet.</p>}
               </div>
             </div>
           </div>
@@ -601,7 +601,7 @@ export default function DirectorDashboard({
                   ))}
                   {admissions.length === 0 && (
                     <tr>
-                      <td colSpan={5} className="py-8 text-center text-xs text-slate-400">No admissions recorded yet.</td>
+                      <td colSpan={5} className="py-8 text-center text-xs text-slate-600">No admissions recorded yet.</td>
                     </tr>
                   )}
                 </tbody>
@@ -735,7 +735,7 @@ export default function DirectorDashboard({
                   ))}
                   {resignations.length === 0 && (
                     <tr>
-                      <td colSpan={5} className="py-8 text-center text-xs text-slate-400">No resignations recorded.</td>
+                      <td colSpan={5} className="py-8 text-center text-xs text-slate-600">No resignations recorded.</td>
                     </tr>
                   )}
                 </tbody>
@@ -761,7 +761,7 @@ export default function DirectorDashboard({
                     setFinType('Revenue');
                     setFinCategory('Patient Billing');
                   }}
-                  className={`py-1.5 rounded-lg text-xs font-bold cursor-pointer ${finType === 'Revenue' ? 'bg-emerald-600 text-white' : 'text-slate-600'}`}
+                  className={`py-1.5 rounded-lg text-xs font-bold cursor-pointer ${finType === 'Revenue' ? 'bg-emerald-700 text-white' : 'text-slate-600'}`}
                 >
                   Revenue
                 </button>
@@ -925,17 +925,18 @@ export default function DirectorDashboard({
                         <button
                           type="button"
                           onClick={() => onDeleteFinancialEntry(item.id)}
-                          className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer"
+                          aria-label={`Delete financial entry ${item.category}`}
+                          className="p-1.5 rounded-lg text-slate-600 hover:text-rose-700 hover:bg-rose-50 cursor-pointer"
                           title="Delete entry"
                         >
-                          <Trash2 className="h-4 w-4" />
+                          <Trash2 aria-hidden="true" className="h-4 w-4" />
                         </button>
                       </td>
                     </tr>
                   ))}
                   {filteredFinancials.length === 0 && (
                     <tr>
-                      <td colSpan={5} className="py-8 text-center text-xs text-slate-400">No financial entries found.</td>
+                      <td colSpan={5} className="py-8 text-center text-xs text-slate-600">No financial entries found.</td>
                     </tr>
                   )}
                 </tbody>

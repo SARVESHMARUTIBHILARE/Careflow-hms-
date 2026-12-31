@@ -323,7 +323,7 @@ export default function ResourcePlanner({
                 onChange={(e) => setAiContextInput(e.target.value)}
                 placeholder="e.g. Focus on Cardiology high occupancy or allocate equipment safety reserves..."
                 rows={3}
-                className="w-full bg-white/5 border border-white/10 p-2 text-xs text-white focus:outline-none focus:border-indigo-500 placeholder-slate-500 rounded-lg font-sans"
+                className="w-full bg-white/5 border border-white/10 p-2 text-xs text-white focus:outline-none focus:border-indigo-500 placeholder-slate-400 rounded-lg font-sans"
               />
               <button
                 id="ai-optimize-btn"

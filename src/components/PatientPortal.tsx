@@ -209,7 +209,7 @@ export default function PatientPortal({
             className={`text-xs px-3 py-2 rounded-md font-semibold transition ${
               activePatientSubTab === 'dashboard'
                 ? 'bg-white text-slate-900 shadow-sm'
-                : 'text-slate-500 hover:text-slate-900 hover:bg-white/50'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
             }`}
           >
             My Dashboard
@@ -220,7 +220,7 @@ export default function PatientPortal({
             className={`text-xs px-3 py-2 rounded-md font-semibold transition ${
               activePatientSubTab === 'book'
                 ? 'bg-white text-slate-900 shadow-sm'
-                : 'text-slate-500 hover:text-slate-900 hover:bg-white/50'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
             }`}
           >
             Book Appointment
@@ -231,7 +231,7 @@ export default function PatientPortal({
             className={`text-xs px-3 py-2 rounded-md font-semibold transition ${
               activePatientSubTab === 'records'
                 ? 'bg-white text-slate-900 shadow-sm'
-                : 'text-slate-500 hover:text-slate-900 hover:bg-white/50'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
             }`}
           >
             EHR Medical Records
@@ -242,7 +242,7 @@ export default function PatientPortal({
             className={`text-xs px-3 py-2 rounded-md font-semibold transition ${
               activePatientSubTab === 'chat'
                 ? 'bg-white text-slate-900 shadow-sm'
-                : 'text-slate-500 hover:text-slate-900 hover:bg-white/50'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
             }`}
           >
             Support Assistant
@@ -336,7 +336,7 @@ export default function PatientPortal({
               <h3 className="text-lg font-bold text-slate-900">My Appointments</h3>
               <div className="space-y-3">
                 {appointments.filter((a) => a.patientId === currentUser.patientId).length === 0 ? (
-                  <p className="text-sm text-slate-400 py-4 text-center">You have no scheduled appointments currently.</p>
+                  <p className="text-sm text-slate-600 py-4 text-center">You have no scheduled appointments currently.</p>
                 ) : (
                   appointments
                     .filter((a) => a.patientId === currentUser.patientId)
@@ -686,7 +686,7 @@ export default function PatientPortal({
                           <button
                             type="button"
                             onClick={() => setSummaryPreviewId(null)}
-                            className="text-slate-400 hover:text-slate-600 transition font-black text-sm p-1.5 hover:bg-slate-200/50 rounded-lg cursor-pointer"
+                            className="text-slate-600 hover:text-slate-900 transition font-black text-sm p-1.5 hover:bg-slate-200/50 rounded-lg cursor-pointer"
                           >
                             ✕ Close
                           </button>
@@ -870,9 +870,10 @@ export default function PatientPortal({
               id="p-chat-send-btn"
               type="submit"
               disabled={sendingChatMessage}
+              aria-label="Send message"
               className="bg-indigo-600 hover:bg-indigo-700 text-white p-2.5 rounded-lg font-bold transition flex items-center justify-center disabled:opacity-50 cursor-pointer shadow-sm"
             >
-              <Send className="h-4 w-4" />
+              <Send aria-hidden="true" className="h-4 w-4" />
             </button>
           </form>
         </div>

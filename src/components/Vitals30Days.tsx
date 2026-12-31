@@ -109,7 +109,7 @@ export default function Vitals30Days({ patientId }: Vitals30DaysProps) {
             className={`text-xs px-2.5 py-1 rounded-md font-semibold transition cursor-pointer ${
               filter === 'all'
                 ? 'bg-white text-indigo-600 shadow-sm'
-                : 'text-slate-500 hover:text-slate-900'
+                : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             All Vitals
@@ -120,7 +120,7 @@ export default function Vitals30Days({ patientId }: Vitals30DaysProps) {
             className={`text-xs px-2.5 py-1 rounded-md font-semibold transition cursor-pointer ${
               filter === 'bp'
                 ? 'bg-white text-indigo-600 shadow-sm'
-                : 'text-slate-500 hover:text-slate-900'
+                : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             Blood Pressure
@@ -131,7 +131,7 @@ export default function Vitals30Days({ patientId }: Vitals30DaysProps) {
             className={`text-xs px-2.5 py-1 rounded-md font-semibold transition cursor-pointer ${
               filter === 'hr'
                 ? 'bg-white text-indigo-600 shadow-sm'
-                : 'text-slate-500 hover:text-slate-900'
+                : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             Heart Rate
@@ -147,7 +147,7 @@ export default function Vitals30Days({ patientId }: Vitals30DaysProps) {
             30-Day Average BP
           </span>
           <span className="text-2xl font-black text-indigo-950 block mt-1.5 font-mono">
-            {stats.avgSys}/{stats.avgDia} <span className="text-xs font-semibold text-indigo-500">mmHg</span>
+            {stats.avgSys}/{stats.avgDia} <span className="text-xs font-semibold text-indigo-700">mmHg</span>
           </span>
           <p className="text-[10px] text-slate-500 mt-1">Target range is below 120/80 mmHg</p>
         </div>
@@ -158,13 +158,13 @@ export default function Vitals30Days({ patientId }: Vitals30DaysProps) {
             30-Day Average HR
           </span>
           <span className="text-2xl font-black text-pink-950 block mt-1.5 font-mono">
-            {stats.avgHR} <span className="text-xs font-semibold text-pink-500">BPM</span>
+            {stats.avgHR} <span className="text-xs font-semibold text-pink-700">BPM</span>
           </span>
           <p className="text-[10px] text-slate-500 mt-1">Resting range: 60 - 100 BPM</p>
         </div>
 
         <div className="bg-gradient-to-br from-emerald-50 to-emerald-50/20 p-4 rounded-xl border border-emerald-100/80">
-          <span className="text-[10px] text-emerald-600 font-extrabold uppercase tracking-wider flex items-center gap-1">
+          <span className="text-[10px] text-emerald-700 font-extrabold uppercase tracking-wider flex items-center gap-1">
             <Sparkles className="h-3 w-3" />
             Vitals Stability
           </span>
@@ -253,7 +253,7 @@ export default function Vitals30Days({ patientId }: Vitals30DaysProps) {
                 name="Systolic BP (mmHg)"
                 type="monotone"
                 dataKey="systolic"
-                stroke="#6366f1"
+                stroke="#4338ca"
                 strokeWidth={2.5}
                 dot={false}
                 activeDot={{ r: 6, stroke: '#6366f1', strokeWidth: 1.5, fill: '#fff' }}
@@ -265,7 +265,7 @@ export default function Vitals30Days({ patientId }: Vitals30DaysProps) {
                 name="Diastolic BP (mmHg)"
                 type="monotone"
                 dataKey="diastolic"
-                stroke="#ec4899"
+                stroke="#be185d"
                 strokeWidth={2.5}
                 dot={false}
                 activeDot={{ r: 6, stroke: '#ec4899', strokeWidth: 1.5, fill: '#fff' }}
@@ -277,7 +277,7 @@ export default function Vitals30Days({ patientId }: Vitals30DaysProps) {
                 name="Heart Rate (BPM)"
                 type="monotone"
                 dataKey="heartRate"
-                stroke="#f43f5e"
+                stroke="#be123c"
                 strokeWidth={2.5}
                 dot={false}
                 activeDot={{ r: 6, stroke: '#f43f5e', strokeWidth: 1.5, fill: '#fff' }}

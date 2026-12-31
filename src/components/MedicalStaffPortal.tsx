@@ -397,7 +397,7 @@ export default function MedicalStaffPortal({
             className={`text-xs px-3 py-2 rounded-md font-semibold transition ${
               activeStaffSubTab === 'dashboard'
                 ? 'bg-white text-slate-900 shadow-sm'
-                : 'text-slate-500 hover:text-slate-900 hover:bg-white/50'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
             }`}
           >
             Clinical Dashboard
@@ -408,7 +408,7 @@ export default function MedicalStaffPortal({
             className={`text-xs px-3 py-2 rounded-md font-semibold transition ${
               activeStaffSubTab === 'patients'
                 ? 'bg-white text-slate-900 shadow-sm'
-                : 'text-slate-500 hover:text-slate-900 hover:bg-white/50'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
             }`}
           >
             EHR Patient Manager
@@ -419,7 +419,7 @@ export default function MedicalStaffPortal({
             className={`text-xs px-3 py-2 rounded-md font-semibold transition ${
               activeStaffSubTab === 'roster'
                 ? 'bg-white text-slate-900 shadow-sm'
-                : 'text-slate-500 hover:text-slate-900 hover:bg-white/50'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
             }`}
           >
             Roster & Shifts
@@ -430,7 +430,7 @@ export default function MedicalStaffPortal({
             className={`text-xs px-3 py-2 rounded-md font-semibold transition ${
               activeStaffSubTab === 'diagnostics'
                 ? 'bg-white text-slate-900 shadow-sm'
-                : 'text-slate-500 hover:text-slate-900 hover:bg-white/50'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
             }`}
           >
             AI Image Diagnostics
@@ -441,7 +441,7 @@ export default function MedicalStaffPortal({
             className={`text-xs px-3 py-2 rounded-md font-semibold transition ${
               activeStaffSubTab === 'registry'
                 ? 'bg-white text-slate-900 shadow-sm'
-                : 'text-slate-500 hover:text-slate-900 hover:bg-white/50'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
             }`}
           >
             Hospital Registry
@@ -459,7 +459,7 @@ export default function MedicalStaffPortal({
                 <Activity className="h-5 w-5" />
               </div>
               <div>
-                <span className="text-[10px] uppercase font-bold text-slate-400 block tracking-wider">Active Waitlist</span>
+                <span className="text-[10px] uppercase font-bold text-slate-600 block tracking-wider">Active Waitlist</span>
                 <span className="text-xl font-extrabold text-slate-900 font-sans block mt-0.5">
                   {appointments.filter(a => a.status === 'Pending').length}
                 </span>
@@ -471,7 +471,7 @@ export default function MedicalStaffPortal({
                 <AlertTriangle className="h-5 w-5" />
               </div>
               <div>
-                <span className="text-[10px] uppercase font-bold text-slate-400 block tracking-wider">Emergencies</span>
+                <span className="text-[10px] uppercase font-bold text-slate-600 block tracking-wider">Emergencies</span>
                 <span className="text-xl font-extrabold text-red-600 font-sans block mt-0.5">
                   {appointments.filter(a => a.status === 'Pending' && getAppointmentUrgency(a) === 'Emergency').length}
                 </span>
@@ -483,7 +483,7 @@ export default function MedicalStaffPortal({
                 <Clock className="h-5 w-5" />
               </div>
               <div>
-                <span className="text-[10px] uppercase font-bold text-slate-400 block tracking-wider">Urgent Cases</span>
+                <span className="text-[10px] uppercase font-bold text-slate-600 block tracking-wider">Urgent Cases</span>
                 <span className="text-xl font-extrabold text-amber-600 font-sans block mt-0.5">
                   {appointments.filter(a => a.status === 'Pending' && getAppointmentUrgency(a) === 'Urgent').length}
                 </span>
@@ -495,7 +495,7 @@ export default function MedicalStaffPortal({
                 <UserCheck className="h-5 w-5" />
               </div>
               <div>
-                <span className="text-[10px] uppercase font-bold text-slate-400 block tracking-wider">Routine Checkups</span>
+                <span className="text-[10px] uppercase font-bold text-slate-600 block tracking-wider">Routine Checkups</span>
                 <span className="text-xl font-extrabold text-blue-600 font-sans block mt-0.5">
                   {appointments.filter(a => a.status === 'Pending' && getAppointmentUrgency(a) === 'Routine').length}
                 </span>
@@ -556,7 +556,7 @@ export default function MedicalStaffPortal({
 
                 {/* Sorting Controls */}
                 <div className="flex items-center gap-2 self-start md:self-center">
-                  <span className="text-xs text-slate-400 font-bold uppercase tracking-wider">Sort:</span>
+                  <span className="text-xs text-slate-600 font-bold uppercase tracking-wider">Sort:</span>
                   <div className="inline-flex rounded-lg border border-slate-200 p-1 bg-white shadow-sm">
                     <button
                       id="sort-urgency-btn"
@@ -584,11 +584,13 @@ export default function MedicalStaffPortal({
 
                   <button
                     id="toggle-sort-order-btn"
+                    type="button"
                     onClick={() => setWaitlistSortOrder(o => o === 'asc' ? 'desc' : 'asc')}
-                    className="p-1.5 border border-slate-200 hover:bg-slate-100 rounded-lg bg-white transition text-slate-500 cursor-pointer shadow-sm"
+                    aria-label={waitlistSortOrder === 'desc' ? 'Sort ascending (currently high to low)' : 'Sort descending (currently low to high)'}
+                    className="p-1.5 border border-slate-200 hover:bg-slate-100 rounded-lg bg-white transition text-slate-700 cursor-pointer shadow-sm"
                     title={waitlistSortOrder === 'desc' ? 'High-to-Low' : 'Low-to-High'}
                   >
-                    <ArrowUpDown className={`h-4 w-4 transform transition-transform ${waitlistSortOrder === 'asc' ? 'rotate-180' : ''}`} />
+                    <ArrowUpDown aria-hidden="true" className={`h-4 w-4 transform transition-transform ${waitlistSortOrder === 'asc' ? 'rotate-180' : ''}`} />
                   </button>
                 </div>
               </div>
@@ -648,7 +650,7 @@ export default function MedicalStaffPortal({
                 <div className="py-12 text-center space-y-2">
                   <Clock className="h-8 w-8 text-slate-300 mx-auto animate-pulse" />
                   <p className="text-sm font-medium text-slate-450">No patient appointments in current waitlist.</p>
-                  <p className="text-xs text-slate-400 max-w-sm mx-auto">Try resetting filters or simulating an incoming patient walk-in request.</p>
+                  <p className="text-xs text-slate-600 max-w-sm mx-auto">Try resetting filters or simulating an incoming patient walk-in request.</p>
                 </div>
               ) : (
                 sortedWaitlist.map((apt) => {
@@ -685,7 +687,7 @@ export default function MedicalStaffPortal({
                           <span className={`text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full border ${badgeStyles}`}>
                             {urgency}
                           </span>
-                          <span className="text-[10px] text-slate-400 font-bold flex items-center gap-1 bg-slate-50 border border-slate-100 px-2 py-0.5 rounded">
+                          <span className="text-[10px] text-slate-600 font-bold flex items-center gap-1 bg-slate-50 border border-slate-100 px-2 py-0.5 rounded">
                             <Clock className="h-3 w-3" />
                             {relativeTimeText}
                           </span>
@@ -703,7 +705,7 @@ export default function MedicalStaffPortal({
                       <div className="flex flex-wrap items-center gap-3 self-end md:self-center">
                         {/* Clinical Triage Re-Assignment Selector */}
                         <div className="flex items-center gap-1.5">
-                          <span className="text-[10px] text-slate-400 font-extrabold uppercase">Triage:</span>
+                          <span className="text-[10px] text-slate-600 font-extrabold uppercase">Triage:</span>
                           <select
                             value={urgency}
                             onChange={(e) => handleUpdateUrgency(apt.id, e.target.value as any)}
@@ -778,7 +780,7 @@ export default function MedicalStaffPortal({
             {/* Live Search Filter and Export */}
             <div className="flex gap-2">
               <div className="relative flex-1">
-                <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-400" />
+                <Search aria-hidden="true" className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-500" />
                 <input
                   type="text"
                   value={patientSearchQuery}
@@ -807,7 +809,7 @@ export default function MedicalStaffPortal({
                 
                 if (filteredPats.length === 0) {
                   return (
-                    <div className="text-center py-8 text-xs text-slate-400 font-semibold italic border border-dashed border-slate-200 rounded-lg">
+                    <div className="text-center py-8 text-xs text-slate-600 font-semibold italic border border-dashed border-slate-200 rounded-lg">
                       No matches found
                     </div>
                   );
@@ -1009,7 +1011,7 @@ export default function MedicalStaffPortal({
 
                     <form onSubmit={handleAddPrescription} className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                       <div className="space-y-1">
-                        <label className="text-[10px] font-black uppercase text-slate-400">Medication Name</label>
+                        <label className="text-[10px] font-black uppercase text-slate-600">Medication Name</label>
                         <input
                           id="staff-rx-med"
                           type="text"
@@ -1020,7 +1022,7 @@ export default function MedicalStaffPortal({
                         />
                       </div>
                       <div className="space-y-1">
-                        <label className="text-[10px] font-black uppercase text-slate-400">Dosage Directive</label>
+                        <label className="text-[10px] font-black uppercase text-slate-600">Dosage Directive</label>
                         <input
                           id="staff-rx-dose"
                           type="text"
@@ -1031,7 +1033,7 @@ export default function MedicalStaffPortal({
                         />
                       </div>
                       <div className="space-y-1">
-                        <label className="text-[10px] font-black uppercase text-slate-400">Refills Allowed</label>
+                        <label className="text-[10px] font-black uppercase text-slate-600">Refills Allowed</label>
                         <input
                           id="staff-rx-refills"
                           type="number"
@@ -1089,7 +1091,7 @@ export default function MedicalStaffPortal({
                           );
                           setDischargeSignature(`Dr. ${currentUser.name.replace('Dr. ', '')}`);
                         }}
-                        className="text-xs bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg font-bold transition shadow-sm cursor-pointer shrink-0 flex items-center justify-center gap-1.5"
+                        className="text-xs bg-emerald-700 hover:bg-emerald-800 text-white px-3 py-1.5 rounded-lg font-bold transition shadow-sm cursor-pointer shrink-0 flex items-center justify-center gap-1.5"
                       >
                         <span>⚡ Auto-Compile From EHR</span>
                       </button>
@@ -1255,7 +1257,7 @@ export default function MedicalStaffPortal({
                                 setSubmittingSummary(false);
                               }
                             }}
-                            className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 px-4 rounded-lg font-bold text-xs transition cursor-pointer text-center shadow-sm"
+                            className="flex-1 bg-emerald-700 hover:bg-emerald-800 text-white py-2.5 px-4 rounded-lg font-bold text-xs transition cursor-pointer text-center shadow-sm"
                           >
                             Sign & Issue Summary
                           </button>
@@ -1360,7 +1362,7 @@ export default function MedicalStaffPortal({
                             <button
                               type="button"
                               onClick={() => setSummaryPreviewId(null)}
-                              className="text-slate-400 hover:text-slate-600 transition font-black text-sm p-1.5 hover:bg-slate-200/50 rounded-lg cursor-pointer"
+                              className="text-slate-600 hover:text-slate-900 transition font-black text-sm p-1.5 hover:bg-slate-200/50 rounded-lg cursor-pointer"
                             >
                               ✕ Close
                             </button>

@@ -76,7 +76,7 @@ export default function VitalsHistory({
               className={`text-[11px] px-2.5 py-1 rounded-md font-semibold transition cursor-pointer ${
                 activeChartTab === 'bp'
                   ? 'bg-white text-slate-900 shadow-sm'
-                  : 'text-slate-500 hover:text-slate-900'
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               BP Only
@@ -86,7 +86,7 @@ export default function VitalsHistory({
               className={`text-[11px] px-2.5 py-1 rounded-md font-semibold transition cursor-pointer ${
                 activeChartTab === 'hr'
                   ? 'bg-white text-slate-900 shadow-sm'
-                  : 'text-slate-500 hover:text-slate-900'
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               HR Only
@@ -96,7 +96,7 @@ export default function VitalsHistory({
               className={`text-[11px] px-2.5 py-1 rounded-md font-semibold transition cursor-pointer ${
                 activeChartTab === 'all'
                   ? 'bg-white text-slate-900 shadow-sm'
-                  : 'text-slate-500 hover:text-slate-900'
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               All Vitals
@@ -194,7 +194,7 @@ export default function VitalsHistory({
       {/* The Recharts Plot */}
       <div className="w-full h-[300px] border border-slate-100 rounded-lg p-2 bg-slate-50/50 flex flex-col justify-center">
         {activeVitals.length === 0 ? (
-          <p className="text-sm text-slate-400 text-center">No health vitals logged yet.</p>
+          <p className="text-sm text-slate-600 text-center">No health vitals logged yet.</p>
         ) : (
           <ResponsiveContainer width="100%" height="100%">
             <LineChart
@@ -241,7 +241,7 @@ export default function VitalsHistory({
                   name="Systolic BP (mmHg)"
                   type="monotone"
                   dataKey="systolic"
-                  stroke="#6366f1"
+                  stroke="#4338ca"
                   strokeWidth={2.5}
                   dot={{ r: 4, stroke: '#6366f1', strokeWidth: 1.5, fill: '#fff' }}
                   activeDot={{ r: 6 }}
@@ -253,7 +253,7 @@ export default function VitalsHistory({
                   name="Diastolic BP (mmHg)"
                   type="monotone"
                   dataKey="diastolic"
-                  stroke="#ec4899"
+                  stroke="#be185d"
                   strokeWidth={2.5}
                   dot={{ r: 4, stroke: '#ec4899', strokeWidth: 1.5, fill: '#fff' }}
                   activeDot={{ r: 6 }}
@@ -265,7 +265,7 @@ export default function VitalsHistory({
                   name="Heart Rate (BPM)"
                   type="monotone"
                   dataKey="heartRate"
-                  stroke="#f43f5e"
+                  stroke="#be123c"
                   strokeWidth={2.5}
                   dot={{ r: 4, stroke: '#f43f5e', strokeWidth: 1.5, fill: '#fff' }}
                   activeDot={{ r: 6 }}

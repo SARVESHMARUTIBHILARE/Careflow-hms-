@@ -597,10 +597,11 @@ export default function UserProfileSection({
                 type="button"
                 onClick={() => photoInputRef.current?.click()}
                 disabled={uploadingPhoto}
-                className="absolute -bottom-1.5 -right-1.5 h-8 w-8 rounded-full bg-white border border-slate-200 shadow-sm hover:bg-indigo-50 text-indigo-600 flex items-center justify-center cursor-pointer disabled:opacity-50"
+                aria-label="Upload profile photo"
+                className="absolute -bottom-1.5 -right-1.5 h-8 w-8 rounded-full bg-white border border-slate-200 shadow-sm hover:bg-indigo-50 text-indigo-700 flex items-center justify-center cursor-pointer disabled:opacity-50"
                 title="Upload profile photo"
               >
-                <Camera className="h-4 w-4" />
+                <Camera aria-hidden="true" className="h-4 w-4" />
               </button>
               <input
                 ref={photoInputRef}
@@ -984,7 +985,7 @@ export default function UserProfileSection({
               </dl>
               {Array.isArray(currentUser.activeDays) && currentUser.activeDays.length > 0 && (
                 <div className="pt-1">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-2">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600 block mb-2">
                     Recent Active Days
                   </span>
                   <div className="flex flex-wrap gap-1.5">
@@ -1021,7 +1022,7 @@ export default function UserProfileSection({
                     </div>
                   ))}
                   {staffMembers.length === 0 && (
-                    <p className="text-xs text-slate-400 py-4">No staff members registered yet.</p>
+                    <p className="text-xs text-slate-600 py-4">No staff members registered yet.</p>
                   )}
                 </div>
               </div>
@@ -1239,10 +1240,11 @@ export default function UserProfileSection({
                         <button
                           type="button"
                           onClick={() => setConfirmDeleteId(reg.id)}
-                          className="text-slate-400 hover:text-rose-600 p-1.5 rounded-lg hover:bg-rose-50 transition cursor-pointer"
+                          aria-label={`Remove registration for ${reg.departmentName}`}
+                          className="text-slate-600 hover:text-rose-700 p-1.5 rounded-lg hover:bg-rose-50 transition cursor-pointer"
                           title="Remove registration"
                         >
-                          <Trash2 className="h-4 w-4" />
+                          <Trash2 aria-hidden="true" className="h-4 w-4" />
                         </button>
                       )}
                     </div>
@@ -1406,7 +1408,7 @@ export default function UserProfileSection({
                       </div>
                       {item.details && <p className="text-xs text-slate-600">{item.details}</p>}
                     </div>
-                    <span className="text-[11px] text-slate-400 whitespace-nowrap shrink-0">
+                    <span className="text-[11px] text-slate-600 whitespace-nowrap shrink-0">
                       {formatDateTime(item.timestamp)}
                     </span>
                   </div>
@@ -1476,7 +1478,7 @@ export default function UserProfileSection({
                     <div className="min-w-0">
                       <div className="text-sm font-semibold text-slate-900 truncate">
                         {dept.name}{' '}
-                        <span className="text-xs font-normal text-slate-400">({dept.code})</span>
+                        <span className="text-xs font-normal text-slate-600">({dept.code})</span>
                       </div>
                       <div className="text-xs text-slate-500">
                         {dept.bedsOccupied}/{dept.bedsAllocated} beds · {dept.staffCount} staff
