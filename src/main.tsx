@@ -69,7 +69,11 @@ if (typeof window !== 'undefined') {
 function waitForAsyncStylesheet(): Promise<void> {
   if (typeof document === 'undefined') return Promise.resolve();
   const link = document.querySelector<HTMLLinkElement>('link[data-cf-css]');
-  if (!link || link.rel === 'stylesheet' || link.sheet) return Promise.resolve();
+  if (!link) return Promise.resolve();
+  if (link.rel !== 'stylesheet') {
+    link.rel = 'stylesheet';
+  }
+  if (link.sheet) return Promise.resolve();
   return new Promise((resolve) => {
     const done = () => {
       clearTimeout(timer);

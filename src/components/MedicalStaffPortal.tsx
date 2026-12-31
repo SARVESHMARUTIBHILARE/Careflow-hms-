@@ -5,6 +5,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { UserCheck, Clock, FileText, Plus, Pill, ChevronRight, Activity, Brain, RefreshCw, Filter, PhoneCall, CheckCircle2, Building2, Search, ArrowUpDown, AlertTriangle, Download } from 'lucide-react';
+import { apiFetch } from '../utils/api';
 import { Patient, Doctor, Appointment, AppUser } from '../types';
 import HospitalDirectory from './HospitalDirectory';
 import { searchMedicineDatabase, TOTAL_COMBINATIONS, Medicine, getMedicineByIndex } from '../utils/medicineDatabase';
@@ -253,7 +254,7 @@ export default function MedicalStaffPortal({
     };
 
     try {
-      const res = await fetch('/api/appointments/book', {
+      const res = await apiFetch('/api/appointments/book', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
@@ -271,7 +272,7 @@ export default function MedicalStaffPortal({
 
   const handleUpdateUrgency = async (appointmentId: string, urgency: 'Routine' | 'Urgent' | 'Emergency') => {
     try {
-      const res = await fetch('/api/appointments/update-urgency', {
+      const res = await apiFetch('/api/appointments/update-urgency', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -1183,7 +1184,7 @@ export default function MedicalStaffPortal({
                               if (submittingSummary) return;
                               setSubmittingSummary(true);
                               try {
-                                const response = await fetch('/api/patients/discharge-summary/add', {
+                                const response = await apiFetch('/api/patients/discharge-summary/add', {
                                   method: 'POST',
                                   headers: { 'Content-Type': 'application/json' },
                                   body: JSON.stringify({
@@ -1228,7 +1229,7 @@ export default function MedicalStaffPortal({
                               }
                               setSubmittingSummary(true);
                               try {
-                                const response = await fetch('/api/patients/discharge-summary/add', {
+                                const response = await apiFetch('/api/patients/discharge-summary/add', {
                                   method: 'POST',
                                   headers: { 'Content-Type': 'application/json' },
                                   body: JSON.stringify({

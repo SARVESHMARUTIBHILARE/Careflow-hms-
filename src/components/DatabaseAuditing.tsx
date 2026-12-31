@@ -19,6 +19,7 @@ import {
   Users,
   Search
 } from 'lucide-react';
+import { apiFetch, isStaticHost } from '../utils/api';
 import {
   AdmissionRecord,
   AppUser,
@@ -128,11 +129,11 @@ export default function DatabaseAuditing({
   const [err, setErr] = useState('');
 
   const fetchDbStatus = async () => {
-    if (typeof window !== 'undefined' && /\.github\.io$/i.test(window.location.hostname)) {
+    if (isStaticHost()) {
       return;
     }
     try {
-      const res = await fetch('/api/security/database/status');
+      const res = await apiFetch('/api/security/database/status');
       const contentType = res.headers.get('content-type') || '';
       if (!res.ok || !contentType.includes('application/json')) {
         return;
@@ -155,7 +156,7 @@ export default function DatabaseAuditing({
     setMsg('');
     setErr('');
     try {
-      const res = await fetch('/api/security/database/backup', {
+      const res = await apiFetch('/api/security/database/backup', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ userName: 'Administrator' })
@@ -182,7 +183,7 @@ export default function DatabaseAuditing({
     setMsg('');
     setErr('');
     try {
-      const res = await fetch('/api/security/database/recover', {
+      const res = await apiFetch('/api/security/database/recover', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ userName: 'Administrator' })

@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { AppUser, Doctor, Patient, StaffMember } from '../types';
 import { getTodayIsoDate, readAndResizeProfileImage } from '../utils/profileImage';
+import { apiFetch } from '../utils/api';
 
 export type AuthUser = AppUser;
 
@@ -82,7 +83,7 @@ async function digestPassword(password: string, salt: string): Promise<string> {
 }
 
 async function postAuthJson(url: string, payload: Record<string, unknown>) {
-  const response = await fetch(url, {
+  const response = await apiFetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),

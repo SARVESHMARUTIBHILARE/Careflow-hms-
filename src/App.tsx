@@ -41,6 +41,7 @@ import {
 
 import LoginScreen from './components/LoginScreen';
 import { getDayOnWebsite, getTodayIsoDate, getUserInitials } from './utils/profileImage';
+import { apiFetch, isStaticHost } from './utils/api';
 
 const WelcomeOverview = lazy(() => import('./components/WelcomeOverview'));
 const PatientPortal = lazy(() => import('./components/PatientPortal'));
@@ -321,7 +322,7 @@ export default function App() {
 
   // --- Fetch Initial Database ---
   const fetchJson = async (url: string) => {
-    const response = await fetch(url);
+    const response = await apiFetch(url);
     if (!response.ok) {
       throw new Error(`HTTP ${response.status} for ${url}`);
     }
@@ -375,8 +376,7 @@ export default function App() {
   };
 
   const fetchAllData = async () => {
-    const isGitHubPages = typeof window !== 'undefined' && /\.github\.io$/i.test(window.location.hostname);
-    if (isGitHubPages) {
+    if (isStaticHost()) {
       try {
         setIsLoading(true);
         await loadStaticSnapshot();
@@ -501,7 +501,7 @@ export default function App() {
     };
 
     try {
-      const response = await fetch('/api/department-registrations', {
+      const response = await apiFetch('/api/department-registrations', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(requestBody)
@@ -577,7 +577,7 @@ export default function App() {
 
   const handleDeleteDepartmentRegistration = async (id: string): Promise<void> => {
     try {
-      const response = await fetch(`/api/department-registrations/${encodeURIComponent(id)}`, {
+      const response = await apiFetch(`/api/department-registrations/${encodeURIComponent(id)}`, {
         method: 'DELETE'
       });
       const contentType = response.headers.get('content-type') || '';
@@ -622,7 +622,7 @@ export default function App() {
     };
 
     try {
-      const response = await fetch('/api/daily-activities', {
+      const response = await apiFetch('/api/daily-activities', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(requestBody)
@@ -680,7 +680,7 @@ export default function App() {
     staffDetails?: { designation: string; shift: StaffMember['shift']; employeeId: string };
   }): Promise<boolean> => {
     try {
-      const response = await fetch(`/api/users/${encodeURIComponent(currentUser.id)}/profile`, {
+      const response = await apiFetch(`/api/users/${encodeURIComponent(currentUser.id)}/profile`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
@@ -803,7 +803,7 @@ export default function App() {
         : '/api/staff';
 
     try {
-      const response = await fetch(endpoint, {
+      const response = await apiFetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
@@ -895,7 +895,7 @@ export default function App() {
     attendingDoctor: string;
   }): Promise<boolean> => {
     try {
-      const res = await fetch('/api/director/admissions', {
+      const res = await apiFetch('/api/director/admissions', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
@@ -928,7 +928,7 @@ export default function App() {
 
   const handleToggleAdmissionStatus = async (id: string, nextStatus: 'Admitted' | 'Discharged'): Promise<void> => {
     try {
-      const res = await fetch(`/api/director/admissions/${encodeURIComponent(id)}`, {
+      const res = await apiFetch(`/api/director/admissions/${encodeURIComponent(id)}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: nextStatus })
@@ -966,7 +966,7 @@ export default function App() {
     status: 'Resigned' | 'Notice Period';
   }): Promise<boolean> => {
     try {
-      const res = await fetch('/api/director/resignations', {
+      const res = await apiFetch('/api/director/resignations', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
@@ -1007,7 +1007,7 @@ export default function App() {
     status: 'Cleared' | 'Pending';
   }): Promise<boolean> => {
     try {
-      const res = await fetch('/api/director/financials', {
+      const res = await apiFetch('/api/director/financials', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
@@ -1040,7 +1040,7 @@ export default function App() {
 
   const handleDeleteFinancialEntry = async (id: string): Promise<void> => {
     try {
-      await fetch(`/api/director/financials/${encodeURIComponent(id)}`, { method: 'DELETE' });
+      await apiFetch(`/api/director/financials/${encodeURIComponent(id)}`, { method: 'DELETE' });
     } catch {
       // Fallback
     }
@@ -1207,7 +1207,7 @@ export default function App() {
 
     try {
       setIsLoading(true);
-      const res = await fetch('/api/appointments/book', {
+      const res = await apiFetch('/api/appointments/book', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -1243,7 +1243,7 @@ export default function App() {
   // Update Appointment Status (Approve/Cancel)
   const handleUpdateAppointmentStatus = async (appointmentId: string, status: string) => {
     try {
-      const res = await fetch('/api/appointments/update-status', {
+      const res = await apiFetch('/api/appointments/update-status', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -1283,7 +1283,7 @@ export default function App() {
     }
 
     try {
-      const res = await fetch('/api/patients/history/add', {
+      const res = await apiFetch('/api/patients/history/add', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -1317,7 +1317,7 @@ export default function App() {
     }
 
     try {
-      const res = await fetch('/api/patients/prescription/add', {
+      const res = await apiFetch('/api/patients/prescription/add', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -1355,7 +1355,7 @@ export default function App() {
     if (!editingDeptId) return;
 
     try {
-      const res = await fetch('/api/planning/departments/update', {
+      const res = await apiFetch('/api/planning/departments/update', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -1388,7 +1388,7 @@ export default function App() {
     const newAlloc = Math.min(newQty, resrc.allocated);
 
     try {
-      const res = await fetch('/api/planning/resources/update', {
+      const res = await apiFetch('/api/planning/resources/update', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -1416,7 +1416,7 @@ export default function App() {
     setAiPlan(null);
 
     try {
-      const res = await fetch('/api/planning/ai-optimize', {
+      const res = await apiFetch('/api/planning/ai-optimize', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ promptContext: aiContextInput })
@@ -1473,7 +1473,7 @@ export default function App() {
     setSendingChatMessage(true);
 
     try {
-      const res = await fetch('/api/chat', {
+      const res = await apiFetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -1509,7 +1509,7 @@ export default function App() {
     setSqlError('');
 
     try {
-      const res = await fetch('/api/security/sandbox', {
+      const res = await apiFetch('/api/security/sandbox', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -1844,7 +1844,9 @@ export default function App() {
             safeStorageSet(SESSION_ROLE_KEY, enrichedUser.role);
             persistLocalUserRecord(enrichedUser);
             triggerSuccessAlert(`Welcome, ${enrichedUser.name}! Day ${getDayOnWebsite(enrichedUser.joinedAt)} on CareFlow.`);
-            void fetch(`/api/users/${encodeURIComponent(enrichedUser.id)}/visit`, { method: 'POST' }).catch(() => {});
+            if (!isStaticHost()) {
+              void apiFetch(`/api/users/${encodeURIComponent(enrichedUser.id)}/visit`, { method: 'POST' }).catch(() => {});
+            }
           }}
         />
 
